@@ -2,6 +2,14 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import {
+  Clock,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Phone,
+} from "lucide-react"
+import BrandLogo from "@/components/BrandLogo"
 import { businessContact, siteConfig } from "@/lib/config"
 
 const socialLinks = [
@@ -10,7 +18,7 @@ const socialLinks = [
     href: siteConfig.links.twitter,
     icon: (
       <svg
-        className="w-5 h-5"
+        className="h-4 w-4"
         fill="currentColor"
         viewBox="0 0 24 24"
         aria-hidden="true"
@@ -24,7 +32,7 @@ const socialLinks = [
     href: siteConfig.links.linkedin,
     icon: (
       <svg
-        className="w-5 h-5"
+        className="h-4 w-4"
         fill="currentColor"
         viewBox="0 0 24 24"
         aria-hidden="true"
@@ -40,7 +48,7 @@ const socialLinks = [
     href: siteConfig.links.telegram,
     icon: (
       <svg
-        className="w-5 h-5"
+        className="h-4 w-4"
         fill="currentColor"
         viewBox="0 0 24 24"
         aria-hidden="true"
@@ -49,6 +57,34 @@ const socialLinks = [
       </svg>
     ),
   },
+]
+
+const serviceLinks = [
+  {
+    href: "/services#mt4-mt5-ea-development",
+    label: "MT4/MT5 Expert Advisors",
+  },
+  {
+    href: "/services#pine-script-conversion",
+    label: "Pine Script Conversion",
+  },
+  {
+    href: "/services#custom-indicator-development",
+    label: "Custom Indicators",
+  },
+  {
+    href: "/services#ea-modification-debugging",
+    label: "EA Debugging & Optimisation",
+  },
+]
+
+const companyLinks = [
+  { href: "/about", label: "About Us" },
+  { href: "/how-it-works", label: "How It Works" },
+  { href: "/portfolio", label: "Portfolio" },
+  { href: "/pricing", label: "Pricing" },
+  { href: "/faq", label: "FAQ" },
+  { href: "/contact", label: "Contact Us" },
 ]
 
 export default function Footer() {
@@ -60,30 +96,34 @@ export default function Footer() {
 
   return (
     <footer
-      className="border-t border-white/10 bg-navy/50 backdrop-blur-sm"
+      className="relative border-t border-white/[0.07] bg-[#050D15]"
       aria-label="Footer"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald/25 to-transparent"
+      />
+
+      <div className="container-shell py-12 lg:py-16">
+        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-[1.35fr_0.8fr_0.8fr_1fr] lg:gap-12">
           {/* Brand */}
-          <div className="col-span-1 md:col-span-1">
-            <div className="flex items-center gap-2 mb-4">
-              <span className="text-2xl font-bold text-electric-cyan">Mr.</span>
-              <span className="text-2xl font-bold text-neon-green">
-                FardinAlgo
-              </span>
-            </div>
-            <p className="text-gray-400 text-sm leading-relaxed max-w-xs">
+          <div>
+            <BrandLogo />
+            <p className="mt-5 max-w-xs text-[13px] leading-relaxed text-ink-muted">
               {siteConfig.tagline}
             </p>
-            <div className="flex gap-4 mt-6">
+            <p className="mt-3 max-w-xs text-[12px] leading-relaxed text-ink-muted/70">
+              Custom MT4/MT5 Expert Advisors, TradingView indicators, and Pine
+              Script solutions built around your trading rules.
+            </p>
+            <div className="mt-6 flex gap-2.5">
               {socialLinks.map((social) => (
                 <a
                   key={social.label}
                   href={social.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-gray-500 hover:text-electric-cyan transition-colors"
+                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/[0.07] bg-white/[0.03] text-ink-muted transition-colors hover:border-emerald/30 hover:bg-emerald/[0.06] hover:text-emerald"
                   aria-label={social.label}
                 >
                   {social.icon}
@@ -94,160 +134,123 @@ export default function Footer() {
 
           {/* Services */}
           <div>
-            <h2 className="text-white font-semibold mb-6">Services</h2>
-            <ul className="space-y-3 text-gray-400 text-sm">
-              <li>
-                <Link href="/services#mt4-mt5-ea-development" className="hover:text-electric-cyan transition-colors">
-                  MT4/MT5 Expert Advisors
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/services#pine-script-conversion"
-                  className="hover:text-electric-cyan transition-colors"
-                >
-                  Pine Script Conversion
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/services#custom-indicator-development"
-                  className="hover:text-electric-cyan transition-colors"
-                >
-                  Custom Indicators
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/services#ea-modification-debugging"
-                  className="hover:text-electric-cyan transition-colors"
-                >
-                  EA Debugging & Optimisation
-                </Link>
-              </li>
+            <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink">
+              Services
+            </h2>
+            <ul className="mt-5 space-y-3.5 text-[12.5px] text-ink-muted">
+              {serviceLinks.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="transition-colors hover:text-emerald"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
           {/* Company */}
           <div>
-            <h2 className="text-white font-semibold mb-6">Company</h2>
-            <ul className="space-y-3 text-gray-400 text-sm">
-              <li>
-                <Link href="/about" className="hover:text-electric-cyan transition-colors">
-                  About Us
-                </Link>
-              </li>
-              <li>
-                <Link href="/how-it-works" className="hover:text-electric-cyan transition-colors">
-                  How It Works
-                </Link>
-              </li>
-              <li>
-                <Link href="/portfolio" className="hover:text-electric-cyan transition-colors">
-                  Portfolio
-                </Link>
-              </li>
-              <li>
-                <Link href="/pricing" className="hover:text-electric-cyan transition-colors">
-                  Pricing
-                </Link>
-              </li>
-              <li>
-                <Link href="/faq" className="hover:text-electric-cyan transition-colors">
-                  FAQ
-                </Link>
-              </li>
-              <li>
-                <Link href="/contact" className="hover:text-electric-cyan transition-colors">
-                  Contact Us
-                </Link>
-              </li>
+            <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink">
+              Company
+            </h2>
+            <ul className="mt-5 space-y-3.5 text-[12.5px] text-ink-muted">
+              {companyLinks.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="transition-colors hover:text-emerald"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
           {/* Contact */}
           <div>
-            <h2 className="text-white font-semibold mb-6">Contact</h2>
-            <ul className="space-y-3 text-gray-400 text-sm">
-              <li className="flex items-start gap-3">
-                <span className="w-5 h-5 flex-shrink-0 text-electric-cyan">
-                  <svg
-                    className="w-full h-full"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                    aria-hidden="true"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8m0 0a2 2 0 000-2.58l-7.89-5.26a2 2 0 00-2.22 0L3 5.42a2 2 0 000 2.58z"
-                    />
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M16 18a2 2 0 01-2 2h-4a2 2 0 01-2-2v-4a2 2 0 012-2h4a2 2 0 012 2v4z"
-                    />
-                  </svg>
+            <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink">
+              Contact
+            </h2>
+            <ul className="mt-5 space-y-3.5 text-[12.5px] text-ink-muted">
+              <li className="flex items-start gap-2.5">
+                <MapPin
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald"
+                  aria-hidden="true"
+                />
+                <span>
+                  {businessContact.address.line1},{" "}
+                  {businessContact.address.city},{" "}
+                  {businessContact.address.state}
                 </span>
-                <p>{businessContact.address.line1}, {businessContact.address.city}, {businessContact.address.state}</p>
               </li>
-              <li className="flex items-start gap-3">
-                <span className="w-5 h-5 flex-shrink-0 text-electric-cyan">
-                  <svg
-                    className="w-full h-full"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                    aria-hidden="true"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8m0 0a2 2 0 000-2.58l-7.89-5.26a2 2 0 00-2.22 0L3 5.42a2 2 0 000 2.58z"
-                    />
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M16 18a2 2 0 01-2 2h-4a2 2 0 01-2-2v-4a2 2 0 012-2h4a2 2 0 012 2v4z"
-                    />
-                  </svg>
-                </span>
-                <p>{businessContact.hours}</p>
+              <li className="flex items-start gap-2.5">
+                <Clock
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald"
+                  aria-hidden="true"
+                />
+                <span>{businessContact.hours}</span>
               </li>
-              <li className="flex items-start gap-3">
+              <li className="flex items-start gap-2.5">
+                <Mail
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald"
+                  aria-hidden="true"
+                />
                 <a
                   href={`mailto:${businessContact.email}`}
-                  className="hover:text-electric-cyan transition-colors"
+                  className="break-all transition-colors hover:text-emerald"
                 >
                   {businessContact.email}
                 </a>
               </li>
-              <li className="flex items-start gap-3">
+              <li className="flex items-start gap-2.5">
+                <Phone
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald"
+                  aria-hidden="true"
+                />
+                <a
+                  href={`tel:${businessContact.phone.replace(/\s/g, "")}`}
+                  className="transition-colors hover:text-emerald"
+                >
+                  {businessContact.phone}
+                </a>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <MessageCircle
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald"
+                  aria-hidden="true"
+                />
                 <a
                   href={`https://wa.me/${businessContact.whatsapp.replace(/\D/g, "")}`}
-                  className="hover:text-electric-cyan transition-colors"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="transition-colors hover:text-emerald"
                 >
-                  {businessContact.whatsapp}
+                  WhatsApp
                 </a>
               </li>
             </ul>
           </div>
         </div>
 
-        <div className="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-6">
-          <p className="text-gray-500 text-sm">
+        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/[0.07] pt-6 text-[11.5px] text-ink-muted/70 md:flex-row">
+          <p>
             &copy; {currentYear} Mr.FardinAlgo. All rights reserved.
           </p>
-          <div className="flex gap-6 text-xs text-gray-500">
-            <Link href="/privacy-policy" className="hover:text-electric-cyan transition-colors">
+          <div className="flex gap-6">
+            <Link
+              href="/privacy-policy"
+              className="transition-colors hover:text-emerald"
+            >
               Privacy Policy
             </Link>
-            <Link href="/terms-of-service" className="hover:text-electric-cyan transition-colors">
+            <Link
+              href="/terms-of-service"
+              className="transition-colors hover:text-emerald"
+            >
               Terms of Service
             </Link>
           </div>

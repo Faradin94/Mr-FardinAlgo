@@ -2,9 +2,9 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { useState } from "react"
-import { motion, AnimatePresence } from "framer-motion"
-import { Menu, X } from "lucide-react"
+import { useEffect, useState } from "react"
+import { Menu, Send, X } from "lucide-react"
+import BrandLogo from "@/components/BrandLogo"
 
 const navItems: { href: string; label: string }[] = [
   { href: "/", label: "Home" },
@@ -17,103 +17,135 @@ const navItems: { href: string; label: string }[] = [
   { href: "/contact", label: "Contact" },
 ]
 
+function isActiveRoute(pathname: string | null, href: string) {
+  if (!pathname) return false
+  if (href === "/") return pathname === "/"
+  return pathname === href || pathname.startsWith(`${href}/`)
+}
+
 export default function Navbar() {
   const pathname = usePathname()
   const [isOpen, setIsOpen] = useState(false)
+
+  useEffect(() => {
+    if (!isOpen) return
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsOpen(false)
+    }
+
+    document.addEventListener("keydown", handleKeyDown)
+    return () => document.removeEventListener("keydown", handleKeyDown)
+  }, [isOpen])
 
   // The admin console renders its own private shell.
   if (pathname?.startsWith("/admin")) return null
 
   return (
     <nav
-      className="fixed w-full z-50 top-0 start-0 border-b border-white/5 bg-navy/80 backdrop-blur-md"
+      className="fixed inset-x-0 top-0 z-50 border-b border-white/[0.06] bg-[#06111B]/88 backdrop-blur-xl"
       aria-label="Main navigation"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20">
-          {/* Logo */}
-          <Link
-            href="/"
-            className="flex items-center gap-2"
-            aria-label="Mr.FardinAlgo homepage"
-          >
-            <span className="text-xl font-bold text-electric-cyan">Mr.</span>
-            <span className="text-xl font-bold text-neon-green">FardinAlgo</span>
-          </Link>
+      <div className="container-shell">
+        <div className="flex h-20 items-center justify-between gap-6">
+          <BrandLogo />
 
-          {/* Desktop menu */}
-          <div className="hidden lg:flex items-center gap-5 xl:gap-8">
-            {navItems.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`text-sm font-medium transition-colors ${
-                  pathname === item.href
-                    ? "text-electric-cyan"
-                    : "text-gray-300 hover:text-electric-cyan"
-                }`}
-                aria-current={pathname === item.href ? "page" : undefined}
-              >
-                {item.label}
-              </Link>
-            ))}
-            <Link
-              href="/request-a-quote"
-              className="px-5 py-2.5 rounded-lg bg-electric-cyan text-navy font-semibold text-sm hover:bg-electric-cyan/90 transition-colors shadow-lg shadow-electric-cyan/25"
-            >
-              Request a Quote
-            </Link>
+          {/* Desktop navigation */}
+          <div className="hidden items-center gap-5 xl:flex 2xl:gap-7">
+            {navItems.map((item) => {
+              const active = isActiveRoute(pathname, item.href)
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`group relative py-2 text-[13px] font-medium transition-colors duration-200 ${
+                    active
+                      ? "text-emerald"
+                      : "text-ink-muted hover:text-ink"
+                  }`}
+                >
+                  {item.label}
+                  <span
+                    aria-hidden="true"
+                    className={`absolute -bottom-0.5 left-0 h-[2px] rounded-full bg-emerald shadow-[0_0_10px_rgba(32,230,160,0.65)] transition-all duration-300 ${
+                      active ? "w-full" : "w-0 group-hover:w-full"
+                    }`}
+                  />
+                </Link>
+              )
+            })}
           </div>
 
-          {/* Mobile menu button */}
-          <div className="lg:hidden">
-            <button
-              onClick={() => setIsOpen(!isOpen)}
-              className="text-gray-300 hover:text-white focus:outline-none"
-              aria-expanded={isOpen}
-              aria-label="Toggle navigation menu"
+          <div className="flex items-center gap-2">
+            <Link
+              href="/request-a-quote"
+              className="group hidden items-center gap-2 rounded-xl bg-emerald px-5 py-2.5 text-[13px] font-semibold text-[#04120C] shadow-[0_0_28px_rgba(32,230,160,0.22)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#45F0B7] hover:shadow-[0_0_36px_rgba(32,230,160,0.32)] sm:inline-flex"
             >
-              {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              <Send className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              Request a Quote
+            </Link>
+
+            {/* Mobile menu button */}
+            <button
+              type="button"
+              onClick={() => setIsOpen((open) => !open)}
+              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-ink-muted transition-colors hover:border-emerald/30 hover:text-ink xl:hidden"
+              aria-expanded={isOpen}
+              aria-controls="mobile-navigation"
+              aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
+            >
+              {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
           </div>
         </div>
       </div>
 
-      {/* Mobile menu */}
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            className="lg:hidden border-b border-white/5 bg-navy"
-          >
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4">
-              {navItems.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setIsOpen(false)}
-                  className={`block py-3 text-base font-medium transition-colors ${
-                    pathname === item.href
-                      ? "text-electric-cyan"
-                      : "text-gray-300 hover:text-electric-cyan"
-                  }`}
-                >
-                  {item.label}
-                </Link>
-              ))}
-              <Link
-                href="/request-a-quote"
-                onClick={() => setIsOpen(false)}
-                className="block py-3 px-4 rounded-lg bg-electric-cyan/10 text-electric-cyan font-semibold text-base border border-electric-cyan/30 text-center"
-              >
-                Request a Quote
-              </Link>
+      {/* Mobile navigation */}
+      {isOpen && (
+        <div
+          id="mobile-navigation"
+          className="max-h-[calc(100vh-5rem)] overflow-y-auto border-t border-white/[0.06] bg-[#07141F]/98 backdrop-blur-xl xl:hidden"
+        >
+          <div className="container-shell py-5">
+            <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
+              {navItems.map((item) => {
+                const active = isActiveRoute(pathname, item.href)
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setIsOpen(false)}
+                    aria-current={active ? "page" : undefined}
+                    className={`flex items-center justify-between rounded-xl px-4 py-3 text-sm font-medium transition-colors ${
+                      active
+                        ? "bg-emerald/[0.08] text-emerald"
+                        : "text-ink-muted hover:bg-white/[0.04] hover:text-ink"
+                    }`}
+                  >
+                    {item.label}
+                    <span
+                      aria-hidden="true"
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        active ? "bg-emerald" : "bg-white/10"
+                      }`}
+                    />
+                  </Link>
+                )
+              })}
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+
+            <Link
+              href="/request-a-quote"
+              onClick={() => setIsOpen(false)}
+              className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald px-5 py-3.5 text-sm font-semibold text-[#04120C] shadow-[0_0_28px_rgba(32,230,160,0.2)] transition-colors hover:bg-[#45F0B7]"
+            >
+              <Send className="h-4 w-4" />
+              Request a Quote
+            </Link>
+          </div>
+        </div>
+      )}
     </nav>
   )
 }

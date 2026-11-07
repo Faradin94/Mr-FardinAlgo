@@ -1,0 +1,60 @@
+# Dependencies
+node_modules
+/.pnp
+.pnp.logical
+
+# Testing
+coverage/
+
+# Next.js
+.next
+out/
+
+# Turbopack
+.turbo/
+
+# TypeScript
+*.tsbuildinfo
+*.tsbuildinfo
+.tdcache
+
+# Environment variables
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# TypeScript v4+
+*.tps
+
+# Packaging
+*.tgz
+
+# Vercel
+.vercel
+
+# Next.js Build Artifacts
+.next/cache
+.next/core-js
+.next/standalone
+.next/static
+.next/ .server/pages
+
+# Misc
+.DS_Store
+/yard
+
+# Sensitive data
+*.key
+*.pem
+*.env
+# Local development backups
+.backup-phase4/
+
+# Local development backups
+.backup-phase4/
+
+# Local npm cache
+.npm-cache/
+
+npm-audit-*.json

@@ -282,7 +282,7 @@ settings. Never expose `SUPABASE_SERVICE_ROLE_KEY` or `RESEND_API_KEY` with a
 ## Support
 
 For questions or support, please contact:
-- Email: contact@mrfardinalgo.com
+- Email: fardinawati94@gmail.com
 - Telegram: @MrFardinAlgo
 
 ---

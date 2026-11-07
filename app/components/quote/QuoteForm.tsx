@@ -117,9 +117,19 @@ const sectionTitles: Record<FormSection, string> = {
   success: "Thank You",
 }
 
-export default function QuoteForm() {
+interface QuoteFormProps {
+  /** Optional project type preselected from a pricing card. */
+  initialProjectType?: ProjectType
+}
+
+export default function QuoteForm({
+  initialProjectType = "ea-development",
+}: QuoteFormProps) {
   const [currentSection, setCurrentSection] = useState<FormSection>("customer")
-  const [formData, setFormData] = useState<QuoteFormData>(initialFormData)
+  const [formData, setFormData] = useState<QuoteFormData>(() => ({
+    ...initialFormData,
+    projectType: initialProjectType,
+  }))
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState("")
@@ -539,7 +549,7 @@ function CustomerSection({
           type="tel"
           value={formData.whatsapp}
           onChange={(e) => onChange("whatsapp", e.target.value)}
-          placeholder="+91 98765 43210"
+          placeholder="+91 7892036423"
           className={`w-full px-4 py-3 rounded-lg bg-white/5 border text-white placeholder-gray-500 focus:border-electric-cyan focus:outline-none transition-colors ${
             errors.whatsapp ? "border-red-500" : "border-gray-700"
           }`}

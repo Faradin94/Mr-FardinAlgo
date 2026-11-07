@@ -192,7 +192,7 @@ export default function Footer() {
                     />
                   </svg>
                 </span>
-                <p>{businessContact.address.line1}, {businessContact.address.city}</p>
+                <p>{businessContact.address.line1}, {businessContact.address.city}, {businessContact.address.state}</p>
               </li>
               <li className="flex items-start gap-3">
                 <span className="w-5 h-5 flex-shrink-0 text-electric-cyan">

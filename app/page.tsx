@@ -120,6 +120,16 @@ export default function HomePage() {
               </motion.article>
             ))}
           </div>
+
+          <div className="mt-12 text-center">
+            <Link
+              href="/pricing"
+              className="inline-flex items-center gap-2 rounded-lg border border-electric-cyan/40 px-6 py-3 text-sm font-semibold text-electric-cyan transition-colors hover:bg-electric-cyan/10"
+            >
+              View Pricing &amp; Starting Rates
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
         </div>
       </section>
 

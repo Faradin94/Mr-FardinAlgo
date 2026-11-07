@@ -90,6 +90,12 @@ export default function ServicesPage() {
                 Request a Quote
               </Link>
               <Link
+                href="/pricing"
+                className="px-8 py-3 rounded-lg border border-electric-cyan/40 text-electric-cyan hover:bg-electric-cyan/10 transition-colors"
+              >
+                View Pricing
+              </Link>
+              <Link
                 href="/contact"
                 className="px-8 py-3 rounded-lg border border-white/20 text-white hover:bg-white/10 transition-colors"
               >

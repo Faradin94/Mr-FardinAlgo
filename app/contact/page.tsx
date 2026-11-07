@@ -33,7 +33,7 @@ const contactItems = [
   {
     icon: MapPin,
     label: "Address",
-    value: `${businessContact.address.line1}, ${businessContact.address.city}, ${businessContact.address.state} - ${businessContact.address.postalCode}, ${businessContact.address.country}`,
+    value: `${businessContact.address.line1}, ${businessContact.address.city}, ${businessContact.address.state}`,
   },
   {
     icon: Clock,
@@ -134,7 +134,7 @@ export default function ContactPage() {
                   </label>
                   <input
                     type="tel"
-                    placeholder="+91 98765 43210"
+                    placeholder="+91 7892036423"
                     className="w-full px-4 py-3 rounded-lg bg-white/5 border border-gray-700 text-white placeholder-gray-500 focus:border-electric-cyan focus:outline-none transition-colors"
                   />
                 </div>

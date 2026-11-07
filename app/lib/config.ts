@@ -30,17 +30,17 @@ export const siteConfig = {
 } as const
 
 export const businessContact = {
-  email: "contact@mrfardinalgo.com",
-  whatsapp: "+91 98765 43210",
-  phone: "+91 98765 43210",
+  email: "fardinawati94@gmail.com",
+  whatsapp: "+91 7892036423",
+  phone: "+91 7892036423",
   address: {
-    line1: "Trade Tower, Sector 62",
-    city: "Noida",
-    state: "Uttar Pradesh",
-    postalCode: "201301",
-    country: "India",
+    line1: "Belagavi",
+    city: "Karnataka",
+    state: "India",
+    postalCode: "",
+    country: "",
   },
-  hours: "Mon - Sat, 10:00 AM - 7:00 PM IST",
+  hours: "Monday – Saturday, 10:00 AM – 10:00 PM IST",
 } as const
 
 export const services = [
@@ -123,73 +123,158 @@ export const services = [
   },
 ] as const
 
-export const pricingPackages = [
+export const pricingServices = [
   {
-    id: "starter",
-    name: "Starter",
+    id: "mt4-ea-development",
+    name: "MT4 Expert Advisor Development",
+    startingPrice: 69,
     description:
-      "Ideal for simple strategies and single-indicator EAs. Get your trading idea automated quickly and affordably.",
-    price: "Custom Quote",
-    priceNote: "Pricing depends on strategy complexity",
-    platforms: ["MT4", "MT5"],
+      "Custom MetaTrader 4 Expert Advisor development with full strategy implementation, entry/exit logic, risk management, and MQL4 source code delivery.",
     features: [
-      "One strategy implementation",
-      "Basic entry/exit logic",
-      "Fixed stop loss & take profit",
-      "Manual lot sizing",
-      "Basic alerts",
-      "Source code delivery",
-      "3 days support after delivery",
-      "1 revision included",
-    ],
-    cta: "Request Quote",
-    popular: false,
-  },
-  {
-    id: "professional",
-    name: "Professional",
-    description:
-      "For medium-complexity strategies with multiple indicators, risk management, and advanced execution features.",
-    price: "Custom Quote",
-    priceNote: "Pricing depends on strategy complexity",
-    platforms: ["MT4", "MT5"],
-    features: [
-      "Multiple strategy conditions",
-      "Multiple indicators & filters",
+      "Custom EA strategy implementation",
+      "Entry/exit signal coding",
+      "Stop loss & take profit logic",
       "Trailing stop & break-even",
-      "Dynamic lot sizing & risk management",
-      "Email & push notifications",
-      "Time filters & session filters",
-      "Source code delivery",
-      "7 days support after delivery",
-      "2 revisions included",
+      "Lot sizing & risk management",
+      "Alerts & notifications",
+      "MQL4 source code delivery",
+      "Compiled ex4 file",
     ],
-    cta: "Request Quote",
-    popular: true,
+    platforms: ["MT4"],
+    projectType: "ea-development",
   },
   {
-    id: "enterprise",
-    name: "Enterprise",
+    id: "mt5-ea-development",
+    name: "MT5 Expert Advisor Development",
+    startingPrice: 69,
     description:
-      "For complex multi-strategy EAs, institutional-grade risk management, Pine Script conversions, and full technical support.",
-    price: "Custom Quote",
-    priceNote: "Pricing depends on strategy complexity",
-    platforms: ["MT4", "MT5", "TradingView"],
+      "Custom MetaTrader 5 Expert Advisor development with advanced features, multi-currency/multi-timeframe support, and MQL5 source code delivery.",
     features: [
-      "Complex multi-strategy logic",
-      "Custom indicators & Pine Script conversion",
+      "Custom EA strategy implementation",
+      "Entry/exit signal coding",
+      "Stop loss & take profit logic",
+      "Trailing stop & break-even",
+      "Lot sizing & dynamic risk management",
+      "Alerts & push notifications",
+      "MQL5 source code delivery",
+      "Compiled ex5 file",
+    ],
+    platforms: ["MT5"],
+    projectType: "ea-development",
+  },
+  {
+    id: "tradingview-indicator",
+    name: "TradingView Indicator Development",
+    startingPrice: 15,
+    description:
+      "Custom TradingView Pine Script indicator with visual plotting, custom alerts, and multi-timeframe support.",
+    features: [
+      "Custom Pine Script v4/v5 indicator",
+      "Visual plotting & colors",
+      "Custom alert conditions",
+      "Multi-timeframe support",
+      "Parameter inputs",
+      "Source code delivery",
+      "Installation guide",
+    ],
+    platforms: ["TradingView"],
+    projectType: "indicator-development",
+  },
+  {
+    id: "pine-script-strategy",
+    name: "Pine Script Strategy Development",
+    startingPrice: 19,
+    description:
+      "Custom TradingView Pine Script strategy with entry/exit logic, backtesting parity, and alert condition mapping.",
+    features: [
+      "Custom Pine Script strategy",
+      "Entry/exit signal logic",
+      "Stop loss & take profit",
+      "Alert condition mapping",
+      "Backtesting parity validation",
+      "Source code delivery",
+      "Installation guide",
+    ],
+    platforms: ["TradingView"],
+    projectType: "pine-conversion",
+  },
+  {
+    id: "indicator-to-ea-conversion",
+    name: "Indicator-to-EA Conversion",
+    startingPrice: 39,
+    description:
+      "Convert your TradingView indicator or Pine Script strategy into a MetaTrader Expert Advisor with full automation.",
+    features: [
+      "Pine Script to MQL4/MQL5 conversion",
+      "Strategy automation",
+      "Entry/exit signal logic",
+      "Stop loss & take profit",
+      "Risk management integration",
+      "MQL source code delivery",
+      "Installation guide",
+    ],
+    platforms: ["MT4", "MT5", "TradingView"],
+    projectType: "pine-conversion",
+  },
+  {
+    id: "ea-modification",
+    name: "Existing EA Modification",
+    startingPrice: 19,
+    description:
+      "Modify your existing MetaTrader Expert Advisor: add features, adjust parameters, or optimise performance.",
+    features: [
+      "Feature addition/modification",
+      "Parameter tuning",
+      "Code optimisation",
+      "Execution speed improvement",
+      "Bug fixing & error resolution",
+      "Code refactoring",
+      "Source code delivery",
+    ],
+    platforms: ["MT4", "MT5"],
+    projectType: "ea-modification",
+  },
+  {
+    id: "ea-bug-fixing",
+    name: "EA Bug Fixing & Troubleshooting",
+    startingPrice: 29,
+    description:
+      "Diagnose and fix errors in your existing MetaTrader EA, including crashes, wrong signals, and execution issues.",
+    features: [
+      "Error diagnosis & resolution",
+      "Signal accuracy fixes",
+      "Execution issue troubleshooting",
+      "Code optimisation",
+      "Parameter tuning",
+      "Backtesting & validation",
+      "Source code delivery",
+    ],
+    platforms: ["MT4", "MT5"],
+    projectType: "ea-modification",
+  },
+  {
+    id: "custom-trading-automation",
+    name: "Custom Trading Automation",
+    startingPrice: 89,
+    description:
+      "Complete end-to-end trading automation from strategy concept to deployed Expert Advisor with advanced risk management and VPS setup.",
+    features: [
+      "Full strategy implementation",
       "Advanced risk management",
       "VPS setup & installation",
-      "Priority email & WhatsApp support",
+      "Priority support",
       "Backtesting & technical report",
       "Source code delivery",
-      "14 days support after delivery",
       "Unlimited revisions during development",
     ],
-    cta: "Request Quote",
-    popular: false,
+    platforms: ["MT4", "MT5"],
+    projectType: "ea-development",
   },
 ] as const
+
+export const PRICING_DISCLAIMER =
+  "All prices are starting prices. Final pricing depends on strategy complexity, required features, development time, and project requirements. Contact us for a custom quotation."
+
 
 export const portfolioProjects = [
   {

@@ -1,10 +1,17 @@
 "use client"
 
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
-import { Menu, Send, X } from "lucide-react"
+import { LogOut, Menu, Send, X } from "lucide-react"
 import BrandLogo from "@/components/BrandLogo"
+import { createSupabaseBrowserClient } from "@/lib/supabase/client"
+
+interface MeResponse {
+  authenticated: boolean
+  user: { email: string } | null
+  customer: Record<string, unknown> | null
+}
 
 const navItems: { href: string; label: string }[] = [
   { href: "/", label: "Home" },
@@ -25,7 +32,10 @@ function isActiveRoute(pathname: string | null, href: string) {
 
 export default function Navbar() {
   const pathname = usePathname()
+  const router = useRouter()
   const [isOpen, setIsOpen] = useState(false)
+  const [user, setUser] = useState<{ email: string } | null>(null)
+  const [authLoading, setAuthLoading] = useState(true)
 
   useEffect(() => {
     if (!isOpen) return
@@ -38,8 +48,132 @@ export default function Navbar() {
     return () => document.removeEventListener("keydown", handleKeyDown)
   }, [isOpen])
 
+  // Load customer session cookie-side (never service-role keys).
+  //
+  // /api/auth/me is the authoritative source: it uses the server-side
+  // cookie-aware Supabase client (createSupabaseServerClient with next/headers)
+  // which can reliably read cookies set by /api/auth/login. onAuthStateChange()
+  // is subscribed for real-time updates between page loads.
+  useEffect(() => {
+    let mounted = true
+    const supabase = createSupabaseBrowserClient()
+
+    // Authoritative session check via server-side cookie validation.
+    const loadSession = async () => {
+      try {
+        const res = await fetch("/api/auth/me", {
+          method: "GET",
+          headers: { "Content-Type": "application/json" },
+          cache: "no-store",
+        })
+        if (!mounted) return
+
+        if (res.ok) {
+          const data: MeResponse = await res.json()
+          setUser(data.authenticated && data.user ? data.user : null)
+        } else {
+          setUser(null)
+        }
+      } catch {
+        setUser(null)
+      } finally {
+        if (mounted) {
+          setAuthLoading(false)
+        }
+      }
+    }
+
+    loadSession()
+
+    // Subscribe to auth state changes for immediate UI updates between
+    // page loads (e.g. after login or logout without a manual refresh).
+    let subscription: { unsubscribe: () => void } | undefined
+    if (supabase) {
+      const { data: authData } = supabase.auth.onAuthStateChange(
+        (event, session) => {
+          if (!mounted) return
+
+          setAuthLoading(false)
+
+          if (
+            event === "SIGNED_IN" ||
+            event === "TOKEN_REFRESHED"
+          ) {
+            setUser(
+              session?.user ? { email: session.user.email ?? "" } : null
+            )
+          } else if (event === "SIGNED_OUT") {
+            setUser(null)
+          }
+        }
+      )
+      subscription = authData?.subscription
+    }
+
+    return () => {
+      mounted = false
+      subscription?.unsubscribe()
+    }
+  }, [])
+
   // The admin console renders its own private shell.
   if (pathname?.startsWith("/admin")) return null
+
+  async function handleLogout() {
+    await fetch("/api/auth/logout", { method: "POST" })
+    setUser(null)
+    router.push("/auth/login")
+    router.refresh()
+  }
+
+  // Desktop authentication links
+  function desktopAuthLinks() {
+    if (authLoading) {
+      return (
+        <div className="flex items-center gap-2">
+          <div className="h-9 w-24 rounded-full bg-white/[0.04] animate-pulse"></div>
+        </div>
+      )
+    }
+
+    if (user) {
+      return (
+        <div className="flex items-center gap-2">
+          <Link
+            href="/dashboard"
+            className="group relative py-2 text-[13px] font-medium transition-colors duration-200 text-ink-muted hover:text-ink"
+          >
+            Dashboard
+          </Link>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="flex items-center gap-1.5 py-2 px-3 rounded-xl border border-white/10 bg-white/[0.03] text-[13px] text-ink-muted font-medium transition-colors hover:border-emerald/30 hover:text-emerald hover:bg-white/[0.06]"
+          >
+            <LogOut className="h-4 w-4" />
+            Logout
+          </button>
+        </div>
+      )
+    }
+
+    return (
+      <div className="flex items-center gap-2">
+        <Link
+          href="/auth/login"
+          className="group relative py-2 text-[13px] font-medium transition-colors duration-200 text-ink-muted hover:text-ink"
+        >
+          Login
+        </Link>
+        <Link
+          href="/auth/signup"
+          className="group inline-flex items-center gap-2 rounded-xl bg-emerald px-5 py-2.5 text-[13px] font-semibold text-[#04120C] shadow-[0_0_28px_rgba(32,230,160,0.22)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#45F0B7] hover:shadow-[0_0_36px_rgba(32,230,160,0.32)]"
+        >
+          Create Account
+        </Link>
+      </div>
+    )
+  }
 
   return (
     <nav
@@ -75,6 +209,7 @@ export default function Navbar() {
                 </Link>
               )
             })}
+            {desktopAuthLinks()}
           </div>
 
           <div className="flex items-center gap-2">
@@ -134,6 +269,49 @@ export default function Navbar() {
                 )
               })}
             </div>
+
+            {authLoading ? (
+              <div className="mt-4 flex items-center justify-center gap-2">
+                <div className="h-8 w-24 rounded-full bg-white/[0.04] animate-pulse"></div>
+              </div>
+            ) : user ? (
+              <>
+                <Link
+                  href="/dashboard"
+                  onClick={() => setIsOpen(false)}
+                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition-colors text-ink-muted hover:bg-white/[0.04] hover:text-ink"
+                >
+                  Dashboard
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsOpen(false)
+                    handleLogout()
+                  }}
+                  className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-5 py-3 text-sm font-semibold transition-colors text-ink-muted hover:border-emerald/30 hover:text-emerald hover:bg-white/[0.06]"
+                >
+                  <LogOut className="h-4 w-4" /> Logout
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/auth/login"
+                  onClick={() => setIsOpen(false)}
+                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition-colors text-ink-muted hover:bg-white/[0.04] hover:text-ink"
+                >
+                  Login
+                </Link>
+                <Link
+                  href="/auth/signup"
+                  onClick={() => setIsOpen(false)}
+                  className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald px-5 py-3 text-sm font-semibold text-[#04120C] shadow-[0_0_28px_rgba(32,230,160,0.2)] transition-colors hover:bg-[#45F0B7]"
+                >
+                  Create Account
+                </Link>
+              </>
+            )}
 
             <Link
               href="/request-a-quote"

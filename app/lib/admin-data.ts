@@ -32,6 +32,7 @@ export interface DashboardCounts {
   delivered: number
   closed: number
   open: number
+  archived: number
 }
 
 export type CountsResult =
@@ -53,13 +54,15 @@ export async function getDashboardCounts(): Promise<CountsResult> {
       .from("enquiries")
       .select("id", { count: "exact", head: true })
       .eq("status", status)
+      .is("deleted_at", null)
     if (error) return 0
     return count ?? 0
   }
 
   const [totalResult, ...statusCounts] = await Promise.all([
-    admin.from("enquiries").select("id", { count: "exact", head: true }),
+    admin.from("enquiries").select("id", { count: "exact", head: true }).is("deleted_at", null),
     ...ENQUIRY_STATUSES.map((status) => countFor(status)),
+    countArchivedEnquiries(),
   ])
 
   if (totalResult.error) {
@@ -76,6 +79,7 @@ export async function getDashboardCounts(): Promise<CountsResult> {
     testing,
     delivered,
     closed,
+    archivedCount,
   ] = statusCounts
 
   return {
@@ -99,8 +103,20 @@ export async function getDashboardCounts(): Promise<CountsResult> {
         approved +
         inDevelopment +
         testing,
+      archived: archivedCount,
     },
   }
+}
+
+export async function countArchivedEnquiries(): Promise<number> {
+  const admin = getSupabaseAdmin()
+  if (!admin) return 0
+  const { count, error } = await admin
+    .from("enquiries")
+    .select("id", { count: "exact", head: true })
+    .not("deleted_at", "is", null)
+  if (error) return 0
+  return count ?? 0
 }
 
 export interface EnquiryListParams {
@@ -165,6 +181,7 @@ export async function listEnquiries(
       "*, customers!inner(id, full_name, email, whatsapp, country, preferred_contact_method, created_at, updated_at)",
       { count: "exact" }
     )
+    .is("deleted_at", null)
     .order("created_at", { ascending: false })
     .range(from, to)
 
@@ -190,6 +207,40 @@ export async function listEnquiries(
     total,
     page,
     totalPages: Math.max(1, Math.ceil(total / ADMIN_PAGE_SIZE)),
+  }
+}
+
+export type ArchivedEnquiryResult =
+  | { ok: true; enquiries: EnquiryWithCustomer[]; total: number }
+  | Failure
+
+export async function listArchivedEnquiries(): Promise<ArchivedEnquiryResult> {
+  const admin = getSupabaseAdmin()
+  if (!admin) {
+    return {
+      ok: false,
+      message:
+        "Supabase is not configured. Add NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.",
+    } as Failure
+  }
+
+  const { data, error } = await admin
+    .from("enquiries")
+    .select(
+      "*, customers!inner(id, full_name, email, whatsapp, country, preferred_contact_method, created_at, updated_at)"
+    )
+    .not("deleted_at", "is", null)
+    .order("deleted_at", { ascending: false })
+    .limit(10)
+
+  if (error) {
+    return { ok: false, message: "Could not load archived enquiries." } as Failure
+  }
+
+  return {
+    ok: true,
+    enquiries: (data ?? []) as unknown as EnquiryWithCustomer[],
+    total: (data ?? []).length,
   }
 }
 
@@ -285,7 +336,7 @@ export async function updateEnquiryStatus(
 
   await admin.from("enquiry_activity").insert({
     enquiry_id: id,
-    activity_type: "STATUS_CHANGED",
+    activity_type: "STATUS_CHANGE",
     previous_value: current.status,
     new_value: status,
     administrator,
@@ -371,6 +422,92 @@ export async function addEnquiryNote(
   })
 
   return { ok: true, message: "Note added." }
+}
+
+export async function archiveEnquiry(
+  id: string,
+  administrator: string
+): Promise<MutationResult> {
+  if (!isUuid(id)) return { ok: false, message: "Enquiry not found." }
+
+  const admin = getSupabaseAdmin()
+  if (!admin) return { ok: false, message: "Supabase is not configured." }
+
+  const { data: current, error: readError } = await admin
+    .from("enquiries")
+    .select("status, deleted_at")
+    .eq("id", id)
+    .maybeSingle()
+
+  if (readError) return { ok: false, message: "Could not load this enquiry." }
+  if (!current) return { ok: false, message: "Enquiry not found." }
+
+  if (current.deleted_at) {
+    return { ok: true, message: "Enquiry is already archived." }
+  }
+
+  const { error: updateError } = await admin
+    .from("enquiries")
+    .update({
+      deleted_at: new Date().toISOString(),
+      deleted_by: administrator,
+    })
+    .eq("id", id)
+
+  if (updateError) return { ok: false, message: "Could not archive the enquiry." }
+
+  await admin.from("enquiry_activity").insert({
+    enquiry_id: id,
+    activity_type: "ENQUIRY_ARCHIVED",
+    previous_value: current.status,
+    new_value: "archived",
+    administrator,
+  })
+
+  return { ok: true, message: "Enquiry archived." }
+}
+
+export async function restoreEnquiry(
+  id: string,
+  administrator: string
+): Promise<MutationResult> {
+  if (!isUuid(id)) return { ok: false, message: "Enquiry not found." }
+
+  const admin = getSupabaseAdmin()
+  if (!admin) return { ok: false, message: "Supabase is not configured." }
+
+  const { data: current, error: readError } = await admin
+    .from("enquiries")
+    .select("status, deleted_at")
+    .eq("id", id)
+    .maybeSingle()
+
+  if (readError) return { ok: false, message: "Could not load this enquiry." }
+  if (!current) return { ok: false, message: "Enquiry not found." }
+
+  if (!current.deleted_at) {
+    return { ok: true, message: "Enquiry is not archived." }
+  }
+
+  const { error: updateError } = await admin
+    .from("enquiries")
+    .update({
+      deleted_at: null,
+      deleted_by: null,
+    })
+    .eq("id", id)
+
+  if (updateError) return { ok: false, message: "Could not restore the enquiry." }
+
+  await admin.from("enquiry_activity").insert({
+    enquiry_id: id,
+    activity_type: "ENQUIRY_RESTORED",
+    previous_value: "archived",
+    new_value: current.status,
+    administrator,
+  })
+
+  return { ok: true, message: "Enquiry restored." }
 }
 
 export interface DownloadableFile {

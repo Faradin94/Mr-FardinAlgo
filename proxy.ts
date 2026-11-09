@@ -11,6 +11,8 @@ import { isAdminEmail } from "@/lib/admin-allowlist"
  *
  * The allowlist is checked here for a fast redirect, and checked again on every
  * server render and API mutation. Browser-supplied roles are never trusted.
+ *
+ * CUSTOMER AUTH PROXY - Added for customer dashboard and auth routes
  */
 export async function proxy(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -47,6 +49,7 @@ export async function proxy(request: NextRequest) {
 
   const pathname = request.nextUrl.pathname
 
+  // ==================== ADMIN ROUTES ====================
   if (pathname === "/admin/login") {
     if (user?.email && isAdminEmail(user.email)) {
       const dashboardUrl = request.nextUrl.clone()
@@ -62,9 +65,41 @@ export async function proxy(request: NextRequest) {
       const loginUrl = request.nextUrl.clone()
       loginUrl.pathname = "/admin/login"
       loginUrl.search = ""
-      // Preserve only a safe internal path for post-login navigation.
       loginUrl.searchParams.set("next", pathname)
       return NextResponse.redirect(loginUrl)
+    }
+  }
+
+  // ==================== CUSTOMER AUTH ROUTES ====================
+
+  // Protect dashboard routes
+  const isDashboardRoute = pathname.startsWith("/dashboard") && !pathname.startsWith("/dashboard/request/")
+  if (pathname.startsWith("/dashboard/request/")) {
+    // Allow viewing individual request details if authenticated
+    if (!user?.email) {
+      const loginUrl = request.nextUrl.clone()
+      loginUrl.pathname = "/auth/login"
+      loginUrl.search = ""
+      loginUrl.searchParams.set("redirect", pathname)
+      return NextResponse.redirect(loginUrl)
+    }
+  } else if (isDashboardRoute || pathname === "/dashboard") {
+    // Redirect to login if not authenticated
+    if (!user?.email) {
+      const loginUrl = request.nextUrl.clone()
+      loginUrl.pathname = "/auth/login"
+      loginUrl.search = ""
+      loginUrl.searchParams.set("redirect", pathname)
+      return NextResponse.redirect(loginUrl)
+    }
+  }
+
+  // Redirect authenticated users away from public auth pages
+  if (pathname.startsWith("/auth/")) {
+    if (pathname !== "/auth/login" && pathname !== "/auth/signup" && pathname !== "/auth/forgot-password") {
+      // If trying to access a protected auth route (like reset/confirm), allow
+    } else if (user?.email) {
+      return NextResponse.redirect(new URL("/dashboard", request.url))
     }
   }
 
@@ -72,5 +107,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*"],
+  matcher: ["/admin/:path*", "/dashboard/:path*", "/dashboard", "/auth/:path*", "/"],
 }

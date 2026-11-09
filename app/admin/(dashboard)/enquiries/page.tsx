@@ -4,6 +4,7 @@ import type { Metadata } from "next"
 import { ChevronLeft, ChevronRight, Search, SlidersHorizontal } from "lucide-react"
 
 import StatusBadge from "@/components/admin/StatusBadge"
+import EnquiryActionMenu from "@/components/admin/EnquiryActionMenu"
 import { getAdminSession } from "@/lib/admin-auth"
 import { listEnquiries } from "@/lib/admin-data"
 import { formatDateTime } from "@/lib/format"
@@ -195,6 +196,16 @@ export default async function EnquiriesPage({
                             >
                               View
                             </Link>
+                            {enquiry.deleted_at ? null : (
+                              <EnquiryActionMenu
+                                enquiryId={enquiry.id}
+                                reference={enquiry.reference}
+                                customerName={
+                                  customer?.full_name ?? "this customer"
+                                }
+                                isArchived={!!enquiry.deleted_at}
+                              />
+                            )}
                           </td>
                         </tr>
                       )
@@ -240,6 +251,14 @@ export default async function EnquiriesPage({
                         <p className="mt-3 text-xs text-gray-500">
                           {formatDateTime(enquiry.created_at)}
                         </p>
+                        <EnquiryActionMenu
+                          enquiryId={enquiry.id}
+                          reference={enquiry.reference}
+                          customerName={
+                            customer?.full_name ?? "this customer"
+                          }
+                          isArchived={!!enquiry.deleted_at}
+                        />
                       </Link>
                     </li>
                   )

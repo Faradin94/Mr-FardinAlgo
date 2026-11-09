@@ -10,13 +10,14 @@ import {
   Plus,
   Send,
   CheckCircle2,
+  Trash2,
 } from "lucide-react"
 
 import { redirect } from "next/navigation"
 
 import StatusBadge from "@/components/admin/StatusBadge"
 import { getAdminSession } from "@/lib/admin-auth"
-import { getDashboardCounts, listEnquiries } from "@/lib/admin-data"
+import { getDashboardCounts, listArchivedEnquiries, listEnquiries } from "@/lib/admin-data"
 import { isEmailConfigured } from "@/lib/email/resend"
 import { formatDateTime } from "@/lib/format"
 import { getCustomer } from "@/lib/enquiries/types"
@@ -32,9 +33,10 @@ export default async function AdminOverviewPage() {
   const session = await getAdminSession()
   if (!session) redirect("/admin/login")
 
-  const [countsResult, recentResult] = await Promise.all([
+  const [countsResult, recentResult, archivedResult] = await Promise.all([
     getDashboardCounts(),
     listEnquiries({ page: 1 }),
+    listArchivedEnquiries(),
   ])
 
   if (!countsResult.ok) {
@@ -101,6 +103,13 @@ export default async function AdminOverviewPage() {
       value: counts.open,
       icon: Clock,
       href: "/admin/enquiries",
+      accent: "text-amber-300",
+    },
+    {
+      label: "Archived enquiries",
+      value: counts.archived,
+      icon: Trash2,
+      href: "/admin/enquiries?status=archived",
       accent: "text-amber-300",
     },
   ]
@@ -197,6 +206,48 @@ export default async function AdminOverviewPage() {
             })}
           </ul>
         </section>
+
+        {archivedResult.ok && archivedResult.total > 0 && (
+          <section className="rounded-2xl border border-white/10 bg-white/[0.03] xl:col-span-2">
+            <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
+              <h2 className="font-semibold text-white">Archived enquiries</h2>
+              <Link
+                href="/admin/enquiries?status=archived"
+                className="text-sm text-electric-cyan hover:underline"
+              >
+                View all
+              </Link>
+            </div>
+            <ul className="divide-y divide-white/5">
+              {archivedResult.enquiries.map((enquiry) => {
+                const customer = getCustomer(enquiry)
+                return (
+                  <li key={enquiry.id}>
+                    <Link
+                      href={`/admin/enquiries/${enquiry.id}`}
+                      className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 transition-colors hover:bg-white/[0.04]"
+                    >
+                      <div className="min-w-0">
+                        <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-white">
+                          <span className="text-amber-400">{enquiry.reference}</span>
+                          <span className="text-gray-600">/</span>
+                          <span className="truncate">
+                            {customer?.full_name ?? "Unknown customer"}
+                          </span>
+                        </p>
+                        <p className="mt-1 text-xs text-gray-500">
+                          Archived by {enquiry.deleted_by ?? "Administrator"} &middot;{" "}
+                          {formatDateTime(enquiry.deleted_at ?? enquiry.created_at)}
+                        </p>
+                      </div>
+                      <span className="text-xs text-gray-500">Archived</span>
+                    </Link>
+                  </li>
+                )
+              })}
+            </ul>
+          </section>
+        )}
 
         <aside className="space-y-6">
           <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">

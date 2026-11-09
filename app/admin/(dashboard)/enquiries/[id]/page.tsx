@@ -20,6 +20,7 @@ import FileDownload from "./FileDownload"
 import NotesForm from "./NotesForm"
 import StatusControls from "./StatusControls"
 import StatusBadge from "@/components/admin/StatusBadge"
+import EnquiryActionMenu from "@/components/admin/EnquiryActionMenu"
 import { getAdminSession } from "@/lib/admin-auth"
 import { getEnquiryDetail } from "@/lib/admin-data"
 import { formatDateTime, formatFileSize } from "@/lib/format"
@@ -313,6 +314,12 @@ export default async function EnquiryDetailPage({
                 currentAdmin={session.email}
               />
             </div>
+            <EnquiryActionMenu
+              enquiryId={enquiry.id}
+              reference={enquiry.reference}
+              customerName={customer?.full_name ?? "this customer"}
+              isArchived={!!enquiry.deleted_at}
+            />
           </section>
 
           <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">

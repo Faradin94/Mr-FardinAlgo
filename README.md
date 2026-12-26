@@ -20,11 +20,10 @@ built around a client's own trading rules — *"Your Strategy. Engineered. Autom
 > 27 December 2026, after a completed exhaustive secrets audit
 > (verdict: SAFE — see [Security & Secrets-Audit Status](#️-security--secrets-audit-status)).
 
-![Mr.FardinAlgo live website preview](https://s0.wp.com/mshots/v1/https%3A%2F%2Fmr-fardin-algo-website.vercel.app%2F?w=1200)
-
-*Live-generated preview of the homepage. Genuine screenshot files (desktop, mobile,
-features) will be added to [`screenshots/`](screenshots/) — capture is currently
-pending; see [`screenshots/README.md`](screenshots/README.md).*
+*Genuine screenshot files (desktop, mobile, features) will be added to
+[`screenshots/`](screenshots/) — capture is currently pending; see
+[`screenshots/README.md`](screenshots/README.md). Until then, visit the
+[live website](https://mr-fardin-algo-website.vercel.app/) to see the current design.*
 
 ---
 

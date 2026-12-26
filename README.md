@@ -1,290 +1,515 @@
-# Mr.FardinAlgo
-
-Professional custom trading software development services worldwide.
-
-## Overview
-
-Mr.FardinAlgo provides premium custom trading software development services, specializing in:
-
-- MT4 and MT5 Expert Advisor (EA) development
-- TradingView Pine Script to MQL4/MQL5 conversion
-- Custom trading indicator development
-- EA debugging, modification and optimisation
-- Trading strategy automation
-- Backtesting and technical reporting
-- VPS installation and EA technical support
-
-## Technology Stack
-
-- **Next.js 16** - React framework for production-grade web applications
-- **TypeScript** - Type-safe JavaScript for reliable code
-- **Tailwind CSS** - Utility-first CSS framework for rapid styling
-- **Framer Motion** - Declarative animations for smooth transitions
-- **Lucide Icons** - Clean, customizable icon library
-- **Supabase** - Open-source Firebase alternative for database and authentication
-- **Vercel** - Zero-config deployment platform
-
-## Project Structure
-
-```
-mr-fardin-algo/
-├── app/
-│   ├── layout.tsx          # Root layout with metadata
-│   ├── page.tsx            # Homepage
-│   ├── styles/
-│   │   └── globals.css     # Global styles
-│   ├── components/
-│   │   └── ServicesSection.tsx
-│   ├── hooks/
-│   │   └── useAuth.ts      # Authentication hook (placeholder)
-│   ├── lib/
-│   │   └── supabase.ts     # Supabase client configuration
-│   └── types/
-│       └── index.ts        # Shared TypeScript types
-├── pages/
-├── api/
-├── types/
-├── next.config.js          # Next.js configuration
-├── next-env.d.ts           # Next.js environment types
-├── tailwind.config.ts      # Tailwind CSS configuration
-├── postcss.config.js       # PostCSS configuration
-├── eslint.config.mjs        # ESLint flat configuration
-├── .prettierrc             # Prettier configuration
-├── package.json             # Dependencies and scripts
-├── tsconfig.json            # TypeScript configuration
-├── .env.example             # Environment variable template
-├── .gitignore               # Git ignore rules
-└── README.md                # This file
-```
-
-## Prerequisites
-
-- **Node.js** 18+ (26.13.0 installed)
-- **npm** 9+ (11.20.0 installed)
-- **Git** (optional, for version control)
-
-## Getting Started
-
-### 1. Install Dependencies
-
-```bash
-npm install
-```
-
-### 2. Set Up Environment Variables
-
-Copy the environment variable template:
-
-```bash
-cp .env.example .env.local
-```
-
-Edit `.env.local` with your actual configuration values.
-
-### 3. Start the Development Server
-
-```bash
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) to view the application.
-
-### 4. Build for Production
-
-```bash
-npm run build
-```
-
-### 5. Start the Production Server
-
-```bash
-npm start
-```
-
-## Available Scripts
-
-| Script | Description |
-|--------|-------------|
-| `npm run dev` | Start development server with hot reload |
-| `npm run build` | Build production-ready application |
-| `npm start` | Start production server |
-| `npm run lint` | Run ESLint flat config to check for issues |
-| `npm run type-check` | Run TypeScript type checking |
-| `npm run format` | Format code with Prettier |
-| `npm run format:check` | Check code formatting |
-
-## Design System
-
-The website uses a premium fintech design with:
-
-- **Background**: Dark navy (`#0a0e20`) and black
-- **Accent Colors**: Electric cyan (`#00ffef`) and neon green (`#39ff14`)
-- **Typography**: Inter (display) and Fira Code (mono)
-- **Layout**: Modern grid-based layouts with subtle animations
-
-## Phase 3 — Backend, Database and Admin Dashboard
-
-This phase adds a real enquiry pipeline on top of the completed marketing site.
-No existing page was redesigned.
-
-### What was added
-
-- Supabase PostgreSQL schema for customers, enquiries, uploaded file metadata and
-  enquiry activity history.
-- A server-validated enquiry API (`POST /api/enquiries`) connected to the
-  existing Request a Quote form.
-- Private file storage in the `enquiry-attachments` bucket with short-lived
-  signed download URLs.
-- Resend email notifications (owner + customer) with a safe disabled state.
-- A private admin console at `/admin` with authentication, search, filters,
-  status updates, assignment, internal notes, activity history and secure file
-  downloads.
-
-### Database setup (Supabase)
-
-1. Create a project at <https://supabase.com/dashboard>.
-2. Open **SQL Editor**, paste the contents of
-   `supabase/migrations/20261106000000_init.sql`, and run it.
-   - This creates the tables, indexes, constraints, triggers, RLS policies and
-     the private `enquiry-attachments` Storage bucket.
-3. Open **Project Settings → API** and copy:
-   - Project URL → `NEXT_PUBLIC_SUPABASE_URL`
-   - `anon` public key → `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-   - `service_role` secret key → `SUPABASE_SERVICE_ROLE_KEY` (server only)
-4. Alternatively, with the Supabase CLI installed:
-   ```bash
-   supabase link --project-ref YOUR_PROJECT_REF
-   supabase db push
-   ```
-
-### Administrator account setup
-
-There is no public administrator registration.
-
-1. In Supabase, open **Authentication → Providers** and make sure Email is
-   enabled.
-2. In **Authentication → Settings**, disable public sign-ups if they are
-   enabled. Administrators are created manually.
-3. Open **Authentication → Users → Add user**, enter the administrator email and
-   a strong password, and confirm the user.
-4. Add the same email (comma-separated for multiple admins) to `ADMIN_EMAILS` in
-   `.env.local`:
-   ```env
-   ADMIN_EMAILS=owner@example.com
-   ```
-5. Restart the server after changing environment variables.
-
-The allowlist is checked in proxy, in the admin layout and again in every
-protected API route. A valid Supabase session alone is not enough.
-
-### Environment variables
-
-Copy `.env.example` to `.env.local` and fill in:
-
-| Variable | Required | Purpose |
-|----------|----------|---------|
-| `NEXT_PUBLIC_SITE_URL` | Production | Canonical site URL |
-| `NEXT_PUBLIC_SUPABASE_URL` | Yes | Supabase project URL |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Yes | Supabase public key |
-| `SUPABASE_SERVICE_ROLE_KEY` | Yes | Server-only database/storage access |
-| `ENQUIRY_IP_SALT` | Recommended | Salt for hashed IP abuse tracking |
-| `ADMIN_EMAILS` | Yes | Comma-separated administrator allowlist |
-| `RESEND_API_KEY` | Optional | Enables email delivery |
-| `OWNER_NOTIFICATION_EMAIL` | Optional | Receives new-enquiry alerts |
-| `CONTACT_FROM_EMAIL` | Optional | Verified Resend sender |
-
-Email delivery stays inactive until all three Resend values are present.
-Enquiries are still saved when email is not configured.
-
-### Email notifications (Resend)
-
-1. Create an account at <https://resend.com>.
-2. Verify your sending domain under **Domains**.
-3. Create an API key under **API Keys**.
-4. Set:
-   ```env
-   RESEND_API_KEY=re_xxxxxxxxx
-   OWNER_NOTIFICATION_EMAIL=owner@example.com
-   CONTACT_FROM_EMAIL=Mr.FardinAlgo <no-reply@yourdomain.com>
-   ```
-5. Restart the server.
-
-If delivery fails, the enquiry remains saved and the failure is recorded in the
-enquiry activity history. Customer strategy content is never written to logs.
-
-### Admin console
-
-- URL: `/admin`
-- Login: `/admin/login`
-- No public registration and no password reset UI.
-- Features: dashboard counts, search by customer/reference, status filter,
-  full enquiry detail, secure attachment downloads, assignment, private notes
-  and activity history.
-
-Enquiry statuses: `NEW`, `UNDER REVIEW`, `REQUIREMENTS DISCUSSION`,
-`QUOTATION SENT`, `APPROVED`, `IN DEVELOPMENT`, `TESTING`, `DELIVERED`,
-`CLOSED`.
-
-### Upload rules
-
-- Maximum 5 files per enquiry.
-- Maximum 10 MB per file and 25 MB total.
-- Allowed extensions: `pdf`, `png`, `jpg`, `jpeg`, `txt`, `mq4`, `mq5`, `mqh`,
-  `pine`.
-- The server verifies file signatures (PDF/PNG/JPEG magic bytes, no NUL bytes or
-  executables in text files) in addition to extensions.
-- Files are stored under generated UUID paths in a private bucket. No public URL
-  is created. Admin downloads use 60-second signed URLs.
-
-### Security summary
-
-- RLS enabled on all application tables with no `anon`/`authenticated` policies.
-- Service-role key used only in server-only modules.
-- Admin status is always verified server-side against `ADMIN_EMAILS`.
-- CSRF origin checks on administrator mutations.
-- Shared Supabase-backed rate limiting for login and enquiry submission
-  (with an in-memory fallback when Supabase credentials are not configured).
-- Honeypot field and duplicate-submission detection.
-- IP addresses stored only as salted SHA-256 hashes.
-- File IDs and enquiry IDs are both checked before signing a download URL.
-
-### API routes
-
-| Method | Route | Access |
-|--------|-------|--------|
-| `POST` | `/api/enquiries` | Public (rate limited) |
-| `POST` | `/api/admin/login` | Public (rate limited) |
-| `POST` | `/api/admin/logout` | Admin session |
-| `PATCH` | `/api/admin/enquiries/[id]` | Admin session |
-| `POST` | `/api/admin/enquiries/[id]/notes` | Admin session |
-| `GET` | `/api/admin/enquiries/[id]/files/[fileId]` | Admin session |
-
-### Testing note
-
-TypeScript, ESLint, npm audit and the production build can be verified without
-credentials. Live database inserts, file uploads, email delivery and admin login
-require a real Supabase project and configured credentials.
-
-## Future Enhancements
-
-- Online payment processing (not part of Phase 3)
-- Real project screenshots and social preview images
-- Custom domain configuration (set `NEXT_PUBLIC_SITE_URL` in production)
-
-## Deployment
-
-This project is optimized for Vercel deployment. Simply connect your repository to Vercel and deploy with zero configuration.
-
-Set every server-side variable from `.env.example` in the Vercel project
-settings. Never expose `SUPABASE_SERVICE_ROLE_KEY` or `RESEND_API_KEY` with a
-`NEXT_PUBLIC_` prefix.
-
-## Support
-
-For questions or support, please contact:
-- Email: fardinawati94@gmail.com
-- Telegram: @MrFardinAlgo
+# Mr.FardinAlgo — Custom Trading Software Development
+
+[![Live Website](https://img.shields.io/badge/Live_Website-Visit-2563eb?style=for-the-badge)](https://mr-fardin-algo-website.vercel.app/)
+[![GitHub Profile](https://img.shields.io/badge/GitHub-Faradin94-111827?style=for-the-badge&logo=github)](https://github.com/Faradin94)
+[![Status](https://img.shields.io/badge/Status-Live_website_%C2%B7_public_source_repository-16a34a?style=for-the-badge)](https://mr-fardin-algo-website.vercel.app/)
+
+**Mr.FardinAlgo** is an independent website development project by **Faradin Awati**
+([@Faradin94](https://github.com/Faradin94)), based in Belagavi, Karnataka, India.
+It is a live business website for custom trading-automation development services:
+MetaTrader 4/5 Expert Advisors, TradingView indicators, and Pine Script strategies
+built around a client's own trading rules — *"Your Strategy. Engineered. Automated."*
+
+> **🌐 LIVE WEBSITE:** https://mr-fardin-algo-website.vercel.app/
+>
+> **💻 SOURCE REPOSITORY (public):**
+> https://github.com/Faradin94/Mr-FardinAlgo
+>
+> This is the original source repository, renamed from
+> `mr-fardin-algo-website` to `Mr-FardinAlgo` and made public on
+> 27 December 2026, after a completed exhaustive secrets audit
+> (verdict: SAFE — see [Security & Secrets-Audit Status](#️-security--secrets-audit-status)).
+
+![Mr.FardinAlgo live website preview](https://s0.wp.com/mshots/v1/https%3A%2F%2Fmr-fardin-algo-website.vercel.app%2F?w=1200)
+
+*Live-generated preview of the homepage. Genuine screenshot files (desktop, mobile,
+features) will be added to [`screenshots/`](screenshots/) — capture is currently
+pending; see [`screenshots/README.md`](screenshots/README.md).*
 
 ---
 
-**© 2026 Mr.FardinAlgo. All rights reserved.**
+## 📌 Source Code Status — Read This First
+
+This repository contains the original application source (default branch
+`main`; application commits dated 7–9 November 2026, latest application commit
+9 November 2026). The stack, structure, scripts, and environment-variable
+names documented below are taken from that source — they are not estimates.
+
+How it was published (27 December 2026):
+
+1. **Secrets audit first** — an exhaustive audit was completed before going
+   public: manual inspection plus a local scan of all 124 files in the
+   main-branch ZIP found zero secret patterns (no API keys, tokens, JWTs,
+   passwords, or private keys) — only `.env.example` placeholders and
+   16 `process.env` references. Commit history and all 7 migrations are
+   clean. Verdict: **SAFE**; no credential rotation was needed
+   (details under [Security & Secrets-Audit Status](#️-security--secrets-audit-status)).
+2. **`.npmrc` removed** — it contained a local Windows path and was deleted
+   from `main` in commit `740b8dd` before publication (it remains in earlier
+   history and on the `preview` branch; it contained no token).
+3. **Renamed and made public** — `mr-fardin-algo-website` was renamed to
+   `Mr-FardinAlgo`, given its description, website link, and topics, and
+   changed to public: https://github.com/Faradin94/Mr-FardinAlgo
+
+This README replaces the repository's earlier README; its local-setup
+instructions are preserved in the Installation & Development section below.
+
+Two honesty notes that apply throughout this document:
+
+- **Site-stated vs. code-verified:** the live website states that the $10
+  booking deposit is paid via **Razorpay**, but the audited codebase contains
+  **no Razorpay or other payment SDK**. Live routes such as
+  `/request-a-quote`, `/book-ea`, `/portfolio`, and `/how-it-works` also differ
+  from the routes in the audited repository, which suggests the live
+  deployment may be newer than the 9 November 2026 commit. Payment and
+  live-only features are flagged as site-stated wherever they appear.
+- **Build status:** `npm run build` and `npm run type-check` were **not run**
+  during the audit, so this document does not claim they pass.
+
+---
+
+## 🎯 Project Objectives
+
+1. Present custom trading-automation services (MT4/MT5 Expert Advisors,
+   TradingView/Pine Script development) in a clear, professional, trustworthy way.
+2. Let a prospective client understand the services, starting prices, platforms,
+   and delivery process without needing a sales call first.
+3. Capture structured project requirements through a guided multi-step
+   quote-request form instead of unstructured messages.
+4. Offer a low-friction booking path: a $10 advance deposit (credited toward
+   the final price) for clients who are ready to start. *(Site-stated; no
+   payment SDK was found in the audited code — see the note above.)*
+5. Provide account pages (login / create account), a customer
+   portal/dashboard, a portfolio of demonstration projects, FAQs, and direct
+   contact channels in one place.
+6. Give the owner an admin area to manage incoming enquiries, backed by a
+   database with Row Level Security and email notifications.
+
+## ✨ Features
+
+### Verified on the Live Website (audited 2026-12-27)
+
+| Page | Route | What it does |
+| --- | --- | --- |
+| Home | `/` | Hero, development-standards strip, 8 priced services, 4-step process, platforms, "Why Mr.FardinAlgo", deposit CTA, contact block |
+| Services | `/services` | Service overview cards with detail pages |
+| Pricing | `/pricing` | The same 8 services with starting prices |
+| Portfolio | `/portfolio` | 6 demonstration projects (explicitly labelled demo, not client work) with a working category filter |
+| How It Works | `/how-it-works` | 4-step delivery process, what-you-receive / what-we-need lists |
+| About Us | `/about` | Business introduction |
+| FAQ | `/faq` | 7 expandable questions |
+| Contact | `/contact` | Contact form plus direct contact details |
+| Request a Quote | `/request-a-quote` | 4-step structured requirements form |
+| Book EA Project | `/book-ea` | $10 advance-deposit booking (site-stated Razorpay payment) |
+| Login / Create Account | `/auth/login`, `/auth/signup` | Email/password authentication UI |
+| Privacy / Terms | `/privacy-policy`, `/terms-of-service` | Legal pages (see Known Issues) |
+
+Unknown routes render a styled 404 page.
+
+### Services and Starting Prices (USD, as shown on the live site)
+
+| Service | Starting price |
+| --- | ---: |
+| MT4 Expert Advisor Development | $69 |
+| MT5 Expert Advisor Development | $69 |
+| TradingView Indicator Development | $15 |
+| Pine Script Strategy Development | $19 |
+| Indicator-to-EA Conversion | $39 |
+| Existing EA Modification | $19 |
+| EA Bug Fixing & Troubleshooting | $29 |
+| Custom Trading Automation | $89 |
+
+These are starting prices; the site states the final price is quoted after a
+review of the client's strategy and requirements.
+
+### Interactive Features (live site)
+
+- **4-step Request a Quote form** (Contact → Strategy → Review → Confirmation)
+  with inline validation, service/platform dropdowns, entry/exit rule fields,
+  feature checkboxes, budget/timeline fields, an acknowledgement checkbox, and
+  a **file upload** (max 10 MB; PDF, PNG, JPG, JPEG, TXT, DOC, DOCX, ZIP).
+- **$10 booking deposit** on `/book-ea`, credited toward the final price. The
+  site states payment is via **Razorpay** (UPI / Cards / NetBanking / Wallets).
+  This was not verified by completing a transaction, and **no Razorpay or
+  payment SDK exists in the audited codebase** — the live deployment may be
+  newer than the audited commit.
+- **Portfolio category filtering** (client-side) over 6 clearly-labelled
+  demonstration projects.
+- **FAQ accordions**, active-navigation underline, fade-in page presentation,
+  and a dark navy theme with blue primary calls to action and a green accent.
+- **Direct contact block** on the homepage (location, working hours
+  Monday–Saturday 10:00 AM–10:00 PM IST, email, phone, and WhatsApp channels
+  are shown on the site itself).
+
+### Verified in the Source Code (9 Nov 2026 application commit)
+
+The audited application is a full-stack Next.js app, not just marketing pages:
+
+- **Public routes** under `app/`: `about`, `contact`, `courses`, `dashboard`,
+  `enquiry`, `faq`, `features`, `get-started`, `legal`, `login`, `mentorship`,
+  `pricing`, `resources`, `services`, `signup`, `testimonials`, `tools`, and
+  `blog`.
+- **Customer portal / dashboard** (`app/dashboard`) for signed-in users.
+- **Authentication** with Supabase: `login` and `signup` pages, an
+  `auth/callback` route, and an `auth/sign-out` route.
+- **Admin enquiry management** (`app/admin/enquiries`, with `app/admin/login`),
+  gated by an admin allowlist read from the `ADMIN_EMAILS` environment
+  variable and admin role checks via Supabase `app_metadata`.
+- **Enquiry API** (`app/api/enquiries`) for submitting enquiries, plus a
+  **health API** (`app/api/health`).
+- **Email notifications via Resend** (`resend` package; `RESEND_API_KEY`,
+  `OWNER_NOTIFICATION_EMAIL`, and `CONTACT_FROM_EMAIL` environment variables).
+- **Supabase database** defined by seven SQL migrations in
+  `supabase/migrations/` — `init`, rate-limiting set, `auth_integration`, and
+  `archive_enquiries` — covering schema, Row Level Security policies,
+  triggers, storage buckets, and admin gating.
+- **Server-only admin Supabase client** that reads the service-role key from
+  environment variables, keeping it out of the browser bundle.
+
+Note the route differences between this codebase and the live site (for
+example, live `/request-a-quote`, `/book-ea`, `/portfolio`, and
+`/how-it-works` vs. repo `enquiry`, `dashboard`, `courses`, `mentorship`,
+`blog`): the live deployment may be newer than the audited 9 November 2026
+commit, and the two still need reconciling.
+
+Full live-site detail: [`docs/FEATURES.md`](docs/FEATURES.md).
+
+## 🛠️ Technology Stack (verified from `package.json`)
+
+| Technology | Version | Role |
+| --- | --- | --- |
+| Next.js | `^16.2.6` | Application framework (App Router, `app/` directory) |
+| React | `^19.2.6` | UI library |
+| TypeScript | `^6.0.3` | Typed application code (93.9% of the codebase by language) |
+| Tailwind CSS | `^4.3.0` | Utility-first styling (via `@tailwindcss/postcss`) |
+| Framer Motion | `^12.38.0` | Animation |
+| Lucide React | `^1.16.0` | Icons |
+| `@supabase/ssr` | `^0.10.3` | Supabase server-side rendering / auth helpers |
+| `@supabase/supabase-js` | `^2.106.2` | Supabase client (database, auth, storage) |
+| Resend | `^6.12.4` | Transactional email notifications |
+| PLpgSQL / SQL | — | Supabase migrations (5.1% of the codebase by language) |
+
+Development tooling: ESLint 9, Prettier 3, Autoprefixer, and PostCSS.
+Runtime requirement: **Node.js >= 20**.
+
+Trading platforms and languages the business builds for (stated on the live
+site): MQL4 / MQL5 for MetaTrader 4/5 Expert Advisors (`.ex4`/`.ex5`
+deliverables), and Pine Script for TradingView indicators and strategies.
+The live site is served from Vercel (`vercel.app` subdomain).
+
+**Not in the audited code:** Razorpay or any other payment SDK, despite the
+live site stating Razorpay for the $10 deposit. See
+[`docs/TECH_STACK.md`](docs/TECH_STACK.md).
+
+## 🏗️ Architecture Overview
+
+```mermaid
+flowchart TD
+    Visitor["Visitor / prospective client"] --> App["Next.js 16 app (app/)<br/>public routes · courses · mentorship · blog"]
+    Customer["Signed-in customer"] --> Portal["Customer portal<br/>app/dashboard"]
+    Owner["Owner / admin"] --> Admin["Admin enquiry management<br/>app/admin/enquiries"]
+    App --> EnquiryAPI["Enquiry API<br/>app/api/enquiries"]
+    App --> HealthAPI["Health API<br/>app/api/health"]
+    App --> Auth["Supabase Auth<br/>login · signup · auth/callback · sign-out"]
+    Portal --> Supabase[("Supabase<br/>Postgres · RLS · storage buckets")]
+    Admin --> Supabase
+    EnquiryAPI --> Supabase
+    Auth --> Supabase
+    EnquiryAPI --> Resend["Resend<br/>owner email notifications"]
+    Admin -. "allowlist: ADMIN_EMAILS<br/>+ app_metadata role" .-> Supabase
+    Book["Live-site booking page /book-ea<br/>$10 deposit"] -. "site-stated only;<br/>no payment SDK in audited code" .-> Razorpay["Razorpay<br/>(not code-verified)"]
+```
+
+Key design points evidenced in the code:
+
+- **Server-only privileged access:** the admin Supabase client reads
+  `SUPABASE_SERVICE_ROLE_KEY` from environment variables on the server only;
+  browser code uses the anon key under Row Level Security.
+- **Admin gating in depth:** an `ADMIN_EMAILS` allowlist in application code
+  plus admin role checks via Supabase `app_metadata` in the database layer.
+- **Database as code:** schema, RLS policies, triggers, and storage buckets
+  are defined in four versioned SQL migrations under `supabase/migrations/`.
+- **Enquiry privacy:** an `ENQUIRY_IP_SALT` environment variable exists; its
+  name suggests salted hashing of submitter IP addresses for enquiries,
+  though this was not code-verified beyond the variable name.
+
+Details: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+
+## 📁 Repository Structure
+
+Application structure in this repository:
+
+```text
+Mr-FardinAlgo/
+├── app/
+│   ├── about/  contact/  courses/  dashboard/  enquiry/  faq/
+│   ├── features/  get-started/  legal/  login/  mentorship/
+│   ├── pricing/  resources/  services/  signup/  testimonials/
+│   ├── tools/  blog/            # public routes
+│   ├── admin/
+│   │   ├── enquiries/           # admin enquiry management
+│   │   └── login/               # admin sign-in
+│   ├── auth/
+│   │   ├── callback/            # Supabase auth callback
+│   │   └── sign-out/            # sign-out route
+│   ├── api/
+│   │   ├── enquiries/           # enquiry submission API
+│   │   └── health/              # health-check API
+│   ├── components/              # shared UI components
+│   ├── contexts/                # React contexts
+│   ├── hooks/                   # custom hooks
+│   ├── lib/                     # Supabase clients and utilities
+│   └── types/                   # TypeScript types
+├── supabase/
+│   └── migrations/              # 7 SQL migrations: init, rate limiting (x4), auth_integration,
+│                                # archive_enquiries
+├── proxy.ts
+├── next.config.js
+├── tailwind.config.ts
+├── tsconfig.json
+├── eslint.config.mjs
+├── package.json                 # Node >= 20; scripts below
+├── .env.example                 # placeholder variable names only
+└── .gitignore
+```
+
+Portfolio documentation published with the source (this README preserves the
+earlier README's setup instructions):
+
+```text
+├── README.md                    # This file
+├── LICENSE                      # Proprietary — all rights reserved
+├── screenshots/
+│   └── README.md                # Planned genuine screenshots (pending capture)
+└── docs/
+    ├── PROJECT_OVERVIEW.md
+    ├── FEATURES.md
+    ├── TECH_STACK.md
+    ├── ARCHITECTURE.md
+    ├── DEVELOPMENT_PROCESS.md
+    ├── INSTALLATION.md
+    ├── DEPLOYMENT.md
+    ├── SECURITY.md
+    ├── ACHIEVEMENTS.md
+    └── AUDIT_REPORT.md
+```
+
+## 🚀 Installation & Development
+
+Prerequisites: **Node.js >= 20** and npm, plus a Supabase project (for auth,
+database, and storage) and a Resend account (for email notifications) if you
+want those features working locally.
+
+
+```bash
+# 1. Clone the repository
+git clone https://github.com/Faradin94/Mr-FardinAlgo.git
+cd Mr-FardinAlgo
+
+# 2. Install dependencies
+npm install
+
+# 3. Configure environment variables
+cp .env.example .env.local
+# then fill in your own values — never commit .env.local
+
+# 4. Apply the Supabase migrations in supabase/migrations/ (in order)
+#    to your Supabase project, so schema, RLS policies, triggers,
+#    and storage buckets exist.
+
+# 5. Run the development server
+npm run dev
+```
+
+### Available Scripts (from `package.json`)
+
+| Script | Command | Purpose |
+| --- | --- | --- |
+| `dev` | `npm run dev` | Start the development server |
+| `build` | `npm run build` | Production build |
+| `start` | `npm start` | Start the production server |
+| `lint` | `npm run lint` | Run ESLint |
+| `type-check` | `npm run type-check` | Run TypeScript type checking |
+| `format` | `npm run format` | Format code with Prettier |
+| `format:check` | `npm run format:check` | Check formatting without writing |
+
+Build and type-check were not run during the source audit, so their current
+pass/fail status is not claimed here.
+
+See [`docs/INSTALLATION.md`](docs/INSTALLATION.md) for environment setup and
+[`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) for the deployment overview (the
+live site is served from Vercel).
+
+## 🔐 Environment Configuration
+
+[`.env.example`](.env.example) contains
+**placeholder variable names only**, no values and no secrets. Copy it to
+`.env.local` and fill in your own values; never commit `.env.local`. In
+production, set the same variables in the hosting provider's (Vercel)
+environment-variable settings.
+
+| Variable | Exposure | Purpose |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | Public | Canonical site URL |
+| `NEXT_PUBLIC_SITE_NAME` | Public | Site display name |
+| `NEXT_PUBLIC_SUPABASE_URL` | Public | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public | Supabase anon key (safe only with RLS policies in place) |
+| `SUPABASE_SERVICE_ROLE_KEY` | **Server-only secret** | Privileged admin Supabase client; bypasses RLS |
+| `ENQUIRY_IP_SALT` | **Server-only secret** | Salt whose name suggests salted IP hashing for enquiries |
+| `ADMIN_EMAILS` | Server-only | Admin allowlist for the admin area |
+| `RESEND_API_KEY` | **Server-only secret** | Resend email API key |
+| `OWNER_NOTIFICATION_EMAIL` | Server-only | Where enquiry notifications are sent |
+| `CONTACT_FROM_EMAIL` | Server-only | From-address for outgoing email |
+
+The repository's `.env.example` also contains commented-out MT4/MT5/
+TradingView API variables for possible future integrations; they are not
+required to run the site.
+
+Rules followed by this project:
+
+- Real secrets live only in local `.env.local` files and in the hosting
+  provider's environment-variable settings — never in Git.
+- `.gitignore` excludes environment files (except `.env.example`),
+  `node_modules`, and build outputs.
+- The Supabase **service-role key must never** be exposed to the browser or
+  committed; only the anon/public key belongs in client-side configuration,
+  protected by Row Level Security.
+
+See [`docs/SECURITY.md`](docs/SECURITY.md).
+
+## 🛡️ Security & Secrets-Audit Status
+
+Security measures evidenced in the audited code:
+
+- Server-only admin Supabase client reading the service-role key from
+  environment variables; keys are read from `process.env`, not hardcoded in
+  the inspected files.
+- Row Level Security policies, triggers, and storage buckets defined in
+  versioned SQL migrations; admin gating via `app_metadata` role.
+- Admin allowlist from `ADMIN_EMAILS` for the admin enquiry area.
+- `ENQUIRY_IP_SALT` variable (name suggests salted IP hashing for enquiries;
+  not code-verified beyond the name).
+- Resend-based email notifications with the API key held server-side.
+
+**Pre-publication secrets audit — completed 27 Dec 2026, verdict: SAFE.**
+
+- Methodology: manual inspection of the highest-risk files, commit history,
+  and all 7 migrations, followed by an exhaustive local scan of all 124 files
+  in the main-branch ZIP.
+- Result: **zero secret patterns** — no API keys, tokens, JWTs, passwords, or
+  private keys anywhere. Only `.env.example` placeholders and
+  16 `process.env` references were found.
+- No `.env` file was ever committed; all keys are read from `process.env`;
+  the admin client is server-only; migrations contain schema/RLS only.
+- Commit history is clean of credential files; the owner is the sole
+  collaborator; there are no webhooks or deploy keys.
+- `.npmrc` (which contained a local Windows path, no token) was deleted from
+  `main` in commit `740b8dd` before publication; it remains in earlier
+  history and on the `preview` branch.
+- No credential rotation was needed. On that basis the repository was
+  renamed to `Mr-FardinAlgo` and made public on 27 Dec 2026. The live-site
+  audit (2026-12-27) also found no exposed secrets on the public pages.
+
+## 🏆 What I Built and Accomplished
+
+Verifiable work, from the live website (audited 2026-12-27) and the source
+code (audited at the 9 November 2026 commit):
+
+- **Designed, built, and shipped a complete live business website** —
+  marketing, pricing, portfolio, process, FAQ, contact, quote capture,
+  booking, and account pages, deployed on Vercel and publicly reachable.
+- **Built a full-stack Next.js 16 / React 19 / TypeScript application**
+  (TypeScript 93.9% of the codebase) with Tailwind CSS 4, Framer Motion
+  animations, and Lucide icons.
+- **Implemented a customer portal and authentication** — Supabase-backed
+  login/signup, auth callback and sign-out routes, and a signed-in dashboard.
+- **Implemented admin enquiry management** — an admin area with its own login,
+  an `ADMIN_EMAILS` allowlist, and database-level admin gating via
+  `app_metadata` role.
+- **Designed the database as code** — seven SQL migrations covering schema,
+  Row Level Security policies, triggers, storage buckets, enquiry archiving,
+  and portal foundations.
+- **Built API routes and notifications** — an enquiry submission API, a
+  health-check API, and Resend email notifications to the owner.
+- **Kept secrets out of the codebase** — environment-variable configuration
+  throughout, a server-only service-role client, and a placeholders-only
+  `.env.example`; the completed exhaustive secrets audit (124 files scanned,
+  zero secret patterns) confirmed no committed credentials before this
+  repository was made public.
+- **Built a structured lead-capture flow** on the live site: a 4-step quote
+  form with inline validation, dropdowns, feature checkboxes,
+  budget/timeline capture, and a constrained file upload (type and 10 MB size
+  limits stated in the UI).
+- **Created an honest portfolio section**: 6 demonstration projects with
+  working category filtering, explicitly labelled as demos rather than
+  presented as client work.
+- **Delivered a consistent visual system**: dark navy theme, robot-mascot
+  hero with floating platform cards, rounded bordered cards, platform pills,
+  FAQ accordions, active-nav states, and fade-in presentation.
+- **Wrote the service catalogue and process content**: 8 priced services,
+  platform pages for MT4/MT5/TradingView, a 4-step delivery process, and a
+  risk disclaimer stating trading results are not guaranteed.
+
+No user, revenue, or traffic metrics are claimed — none have been verified.
+Expanded version: [`docs/ACHIEVEMENTS.md`](docs/ACHIEVEMENTS.md).
+
+## ⚠️ Known Issues (From the 2026-12-27 Live-Site Audit)
+
+Documented openly; fixes are planned (see Future Improvements):
+
+1. One broken service detail link (`/services/pine-script-to-mql-conversion`
+   returns 404).
+2. Privacy Policy and Terms pages still contain unfinished template
+   placeholders (e.g. `[Date]`, `[Your Legal Name / Business Name]`).
+3. Some optional-parameter placeholders on `/book-ea` are shifted by one field.
+4. The desktop header is crowded; several nav labels wrap to two lines.
+5. Pages render very dim initially due to a slow fade-in.
+6. Service presentation is inconsistent: 8 priced services on Home/Pricing
+   vs 4 unpriced cards on `/services`.
+7. Auth pages reuse the generic homepage browser title.
+8. The quote form's phone placeholder shows the business's real number.
+9. The contact form has no required-field markers.
+10. Mobile layout has not yet been audited (the audit browser could not
+    emulate a mobile viewport), and genuine screenshot files are pending.
+11. **Payment discrepancy:** the live site states Razorpay for the $10
+    deposit, but the audited codebase has no Razorpay/payment SDK; live
+    routes also differ from repo routes, suggesting the live deployment may
+    be newer than the 9 November 2026 commit. This needs reconciling.
+
+Full report: [`docs/AUDIT_REPORT.md`](docs/AUDIT_REPORT.md).
+
+## 🔭 Future Improvements
+
+- Enable GitHub secret scanning (with push protection) and Dependabot
+  alerts/updates, which were off at audit time.
+- Reconcile the live deployment with the repository: confirm the current
+  production code, the Razorpay/payment implementation (site-stated, not in
+  the audited code), and the route differences.
+- Run and record `npm run build`, `npm run type-check`, and `npm run lint`
+  results (not yet run during audit).
+- Add genuine desktop/mobile/feature screenshots to `screenshots/`.
+- Fix the broken Pine Script conversion link and align the `/services` page
+  with the 8 priced services.
+- Complete the Privacy Policy and Terms of Service with real legal details.
+- Fix `/book-ea` placeholder alignment, header crowding, and fade-in timing.
+- Audit and polish the mobile responsive layout.
+- Add per-page titles/metadata for auth and service detail pages.
+
+## 👤 Author
+
+**Faradin Awati** — independent developer, Belagavi, Karnataka, India.
+
+- GitHub: https://github.com/Faradin94
+- Live project: https://mr-fardin-algo-website.vercel.app/
+- Source repository (public): https://github.com/Faradin94/Mr-FardinAlgo
+
+## 📄 License
+
+Proprietary — all rights reserved. See [`LICENSE`](LICENSE). The code and
+content are published for portfolio review; reuse requires the owner's
+written permission. The owner may relicense the project in the future.
+
+---
+
+*Trading involves risk. Mr.FardinAlgo develops software around a client's
+rules and does not guarantee trading results — as stated on the live website.*

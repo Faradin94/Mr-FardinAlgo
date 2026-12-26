@@ -128,9 +128,7 @@ USD; final quote after strategy review):
   TypeScript, Tailwind CSS, Framer Motion, Lucide, Supabase, and Resend for
   the website; MQL4, MQL5, Pine Script, MetaTrader 4/5, and TradingView are
   the domain platforms stated on the site. See
-  [`TECH_STACK.md`](TECH_STACK.md). No build or type-check run has been
-  performed against the source as part of this documentation pass, so no
-  build-pass claim is made.
+  [`TECH_STACK.md`](TECH_STACK.md). Build validation passed on 27 December 2026 (repository ZIP snapshot, Node 24, placeholder environment values): `npm ci` OK, `npm run type-check` PASS (zero errors), `npm run lint` PASS (clean), `npm run build` PASS. `format:check` was not run.
 
 ## Design Summary
 

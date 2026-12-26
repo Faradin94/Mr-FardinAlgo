@@ -18,8 +18,9 @@
   (`@supabase/ssr`, `@supabase/supabase-js`) for auth/database and Resend for
   email notifications. Node.js **>= 20**. Scripts: `dev`, `build`, `start`,
   `lint`, `type-check`, `format`, `format:check`.
-- A production build / type-check has **not** been run as part of the
-  27 Dec 2026 audit pass; no build result is claimed here.
+- Production build validated on 27 Dec 2026 (repository ZIP snapshot,
+  Node 24, placeholder env): `npm ci` OK, type-check PASS (zero errors),
+  lint PASS (clean), build PASS. `format:check` was not run.
 
 ## Live-vs-Repo Version Discrepancy (Important)
 
@@ -141,8 +142,9 @@ Owner decision (27 Dec 2026): secrets audit first, then rename
       the repository **public** (verified).
 - [ ] Reconcile the live-vs-repo version discrepancy (which commit Vercel
       deploys; Razorpay stated live but absent from code).
-- [ ] Run `npm run build`, `npm run type-check`, `npm run lint`, and
-      `npm run format:check` and record the results (not run yet).
+- [x] Run `npm run build`, `npm run type-check`, and `npm run lint` and
+      record the results — all PASS on 27 Dec 2026 (ZIP snapshot, Node 24,
+      placeholder env). `npm run format:check` still to run.
 - [x] Preserve the earlier README's setup/Supabase-RLS/deployment/security
       checklist in the published README.
 - [ ] Enable GitHub secret scanning and Dependabot (both off at audit time).
@@ -158,5 +160,6 @@ Owner decision (27 Dec 2026): secrets audit first, then rename
       sign-in/dashboard, admin enquiries, `/api/health`, 404.
 - [ ] Production URL verified after deploy; live link in README still works.
 - [ ] Known-issue list updated if the release fixes any item (e.g. the broken
-      `/services/pine-script-to-mql-conversion` link or the legal-page
+      `/services/pine-script-to-mql-conversion` link (built route:
+      `/services/pine-script-conversion` — slug mismatch) or the legal-page
       placeholders found in the 27 Dec 2026 live audit).

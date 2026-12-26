@@ -7,8 +7,10 @@
 > 9 Nov 2026, "Launch Mr.FardinAlgo customer portal and admin enquiry
 > management"). Anyone can clone it using the steps below. These instructions
 > are written against the verified source (stack, scripts, and environment
-> variables below); a local build/type-check has **not** been run yet as part
-> of this documentation pass, so no "build passes" claim is made.
+> variables below). Local validation on 27 December 2026 (repository ZIP
+> snapshot, Node 24, placeholder environment values): `npm ci` OK,
+> `npm run type-check` PASS (zero errors), `npm run lint` PASS (clean),
+> `npm run build` PASS. `format:check` was not run.
 >
 > The README preserves the earlier README's local-setup, Supabase/RLS,
 > deployment, and security-checklist material; this document complements it.
@@ -125,10 +127,10 @@ Rules:
 | `npm run format` | Format with Prettier 3 |
 | `npm run format:check` | Check formatting without writing |
 
-> Note: `build`, `type-check`, `lint`, and `format:check` have **not** been
-> run as part of the 27 Dec 2026 documentation/audit pass, so their current
-> pass/fail status is not claimed here. Run them yourself after installing
-> and record the results.
+> Note: validated on 27 Dec 2026 from the repository ZIP snapshot
+> (Node 24, placeholder environment values): `npm ci` OK, `type-check`
+> PASS (zero errors), `lint` PASS (clean), `build` PASS (static + dynamic
+> routes generated). `format:check` was not run.
 
 ## Verifying a Local Setup
 
@@ -145,7 +147,8 @@ Rules:
 ## Known Live-Site Issues (Not Local-Setup Issues)
 
 The live site was audited on 27 Dec 2026; known issues include a broken
-`/services/pine-script-to-mql-conversion` link (404) and unfinished legal
+`/services/pine-script-to-mql-conversion` link (404 — the built route is
+`/services/pine-script-conversion`, a one-line slug mismatch) and unfinished legal
 pages with template placeholders. Live routes also differ somewhat from the
 routes in this repo, suggesting the live deployment may be newer than the
 9 Nov 2026 commit. See [`AUDIT_REPORT.md`](AUDIT_REPORT.md) for the full list

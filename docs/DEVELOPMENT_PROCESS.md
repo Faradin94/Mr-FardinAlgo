@@ -105,8 +105,7 @@ with Autoprefixer, and Node.js >= 20. Declared scripts:
 | `type-check` | TypeScript type checking |
 | `format` / `format:check` | Prettier write / verify |
 
-Honest limits: **no build, lint, or type-check run was performed** as part of
-this documentation pass, so no passing-build claim is made; no test script
+Build validation passed on 27 December 2026 (repository ZIP snapshot, Node 24, placeholder environment values): `npm ci` OK, `npm run type-check` PASS (zero errors), `npm run lint` PASS (clean), `npm run build` PASS. `format:check` was not run. Honest limits: no test script
 or test framework is declared in `package.json`, so no test-coverage claim
 is made. Traffic, conversions, users, and revenue are likewise not claimed —
 no such metrics are evidenced.
@@ -158,6 +157,8 @@ is verifiable:
 - Reconcile the live deployment with the repository (confirm which version
   is deployed; account for the live-only routes and the Razorpay claim).
 - Add genuine desktop/mobile/feature screenshots.
-- Fix known issues (broken `/services/pine-script-to-mql-conversion` link,
+- Fix known issues (broken service link — live site links to
+  `/services/pine-script-to-mql-conversion` but the built route is
+  `/services/pine-script-conversion`, a one-line slug mismatch —
   legal-page placeholders, form placeholder misalignment, header layout,
   fade-in timing), each verified on the live site after deployment.

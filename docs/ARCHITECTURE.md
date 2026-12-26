@@ -241,4 +241,6 @@ for future MT4/MT5/TradingView API variables. Node.js >= 20 is required.
 - Rendering mode per route (SSR/SSG/CSR), caching strategy, and any
   analytics/monitoring — none evidenced in `package.json`.
 - Test coverage — no test script or test framework is declared.
-- Build/type-check status — not run as part of this documentation pass.
+- Build validation passed on 27 December 2026 (repository ZIP snapshot,
+  Node 24, placeholder env): `npm ci` OK, type-check PASS (zero errors),
+  lint PASS (clean), production build PASS. `format:check` was not run.

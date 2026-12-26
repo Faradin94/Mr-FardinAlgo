@@ -5,8 +5,7 @@ repository, `Faradin94/Mr-FardinAlgo`, formerly `mr-fardin-algo-website`;
 `main`, latest application commit 9 November 2026):
 `package.json`, configuration files, route structure, and Supabase
 migrations. Versions below are the exact ranges declared in `package.json`.
-No build or type-check run was performed as part of this documentation pass,
-so no build-pass claim is made.
+Build validation passed on 27 December 2026 (repository ZIP snapshot, Node 24, placeholder environment values): `npm ci` OK, `npm run type-check` PASS (zero errors), `npm run lint` PASS (clean), `npm run build` PASS. `format:check` was not run.
 
 ## Application Stack (Verified from `package.json`)
 

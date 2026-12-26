@@ -68,7 +68,7 @@ https://github.com/Faradin94/Mr-FardinAlgo (verified).
 
 | # | Severity | Issue | Evidence |
 | --- | --- | --- | --- |
-| 1 | High | Broken service detail link | `/services/pine-script-to-mql-conversion` returns 404 |
+| 1 | High | Broken service detail link | Live site links to `/services/pine-script-to-mql-conversion` (404); built route is `/services/pine-script-conversion` — one-line slug mismatch |
 | 2 | High | Legal pages unfinished | `/privacy-policy` and `/terms-of-service` contain placeholders: `[Date]`, `[Your Legal Name / Business Name]`, `[Your Address]`, `[Your Jurisdiction]`, `[X] days`, etc. |
 | 3 | Medium | Booking-form placeholders shifted | `/book-ea` optional-parameter inputs each show the next field's placeholder text |
 | 4 | Medium | Header crowded | At desktop width several nav labels wrap to two lines |
@@ -145,7 +145,7 @@ Open items:
 
 | # | Severity | Item | Detail |
 | --- | --- | --- | --- |
-| 1 | Medium | Build/type-check not run | `npm run build` / `type-check` / `lint` / `format:check` were not run in this audit pass; no result is claimed |
+| 1 | Medium | `format:check` not run | Build validation resolved 27 Dec 2026 (ZIP snapshot, Node 24, placeholder env): `npm ci` OK, type-check PASS (zero errors), lint PASS (clean), build PASS; only `format:check` remains unrun |
 | 2 | Medium | Secret scanning / Dependabot off | Enable both now that the repository is public |
 | 3 | Medium | Live-vs-repo discrepancy | Live routes differ from repo routes; live deployment may be newer than the 9 Nov 2026 commit — reconcile which commit Vercel deploys |
 | 4 | Medium | Razorpay stated live, absent from code | No Razorpay/payment SDK in the codebase though the live site states a Razorpay $10 deposit; payment flow unverifiable from this source |
@@ -154,7 +154,8 @@ Open items:
 
 - **Mobile/responsive layout** — could not be emulated in the audit
   environment. No responsive claims are made.
-- **Build, type-check, lint, format** — not run yet.
+- **`format:check`** — not run yet. (Build, type-check, and lint passed
+  on 27 Dec 2026; see the build-validation row above.)
 - **Form submission end-to-end on the live site** — no form was submitted;
   live backend behaviour (storage, notifications, retention) not exercised.
 - **Razorpay integration** — not present in this codebase; live checkout
@@ -172,19 +173,27 @@ Completed on 27 Dec 2026: exhaustive secrets audit (verdict SAFE, no
 credential rotation needed); `.npmrc` deleted from `main` (commit
 `740b8dd`); repository renamed `mr-fardin-algo-website` → `Mr-FardinAlgo`,
 description/website/topics set, visibility changed to public and verified;
-portfolio README and docs published (earlier README's setup instructions
-preserved).
+portfolio README and docs published in 3 commits (latest `5adfa96`; earlier
+README's setup instructions preserved). Build validation then passed on
+27 Dec 2026 (see Remaining item 1).
 
 Remaining:
 
-1. Run `npm install`, `npm run build`, `npm run type-check`,
-   `npm run lint`, and `npm run format:check`; record exact results here.
+1. ~~Run build/type-check/lint~~ — done 27 Dec 2026: `npm ci` OK,
+   type-check PASS (zero errors), lint PASS (clean), build PASS (static +
+   dynamic routes incl. `/how-it-works`, `/portfolio`, `/request-a-quote`,
+   `/auth/login`, `/auth/signup`, `/dashboard`, `/api/enquiries`,
+   `/api/admin/*`, `/api/auth/*`, `/services/pine-script-conversion`,
+   `sitemap.xml`, `robots.txt`; Node 24, placeholder env). Remaining:
+   run `npm run format:check` and record the result.
 2. Reconcile the live-vs-repo discrepancy: confirm which commit/source
    Vercel deploys, and resolve the Razorpay statement (audit the payment
    code if it exists in the deployed source, or correct the live copy).
 3. Enable GitHub **secret scanning** (with push protection) and
    **Dependabot**.
-4. Fix the verified live issues (broken service link, legal placeholders,
+4. Fix the verified live issues (broken service link — slug mismatch:
+   link `pine-script-to-mql-conversion` vs built route
+   `pine-script-conversion` — legal placeholders,
    shifted placeholders, header crowding, slow fade-in, service-list
    inconsistency, generic auth titles, real-number placeholder, unmarked
    required fields), redeploy, and re-verify each fix on the live site.
@@ -200,8 +209,9 @@ customer portal, admin enquiry management, and Resend notifications. The
 exhaustive secrets audit (124 files scanned, zero secret patterns, history
 and all 7 migrations clean) returned verdict **SAFE** with no credential
 rotation needed; `.npmrc` was removed from `main`, and the repository was
-renamed to `Mr-FardinAlgo` and made public. Build/type-check still need to
-run, and the live-vs-repo (including Razorpay) discrepancy still needs
+renamed to `Mr-FardinAlgo` and made public. Build validation passed on
+27 Dec 2026 (`npm ci`, type-check, lint, and build all PASS; `format:check`
+not run), and the live-vs-repo (including Razorpay) discrepancy still needs
 reconciling. Live defects are content and polish issues — a broken link,
 unfinished legal pages, placeholder and layout problems — documented
 openly above.

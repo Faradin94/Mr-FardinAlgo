@@ -28,9 +28,9 @@ in [`AUDIT_REPORT.md`](AUDIT_REPORT.md).
   Next.js/TypeScript/Tailwind configuration.
 - **Tooling discipline**: ESLint 9 and Prettier 3 wired up with `lint`,
   `type-check`, `format`, and `format:check` scripts alongside
-  `dev`/`build`/`start`. (Honest note: build/type-check were not re-run
-  during the 27 Dec 2026 documentation audit, so I don't claim a fresh
-  passing result here.)
+  `dev`/`build`/`start`. Validated on 27 Dec 2026 (repository ZIP snapshot,
+  Node 24, placeholder env): `npm ci` OK, type-check PASS (zero errors),
+  lint PASS (clean), production build PASS. (`format:check` not run.)
 
 ## Backend: Supabase Auth, Database, and RLS
 
@@ -111,7 +111,9 @@ customer portal and admin enquiry management"* — and the code backs it up:
   site states a Razorpay $10 deposit, but **no Razorpay/payment SDK exists
   in this codebase** — I do not claim a verified payment integration.
 - **Known live defects** from the 27 Dec 2026 audit: one broken service
-  link (`/services/pine-script-to-mql-conversion` → 404), legal pages still
+  link (live site links to `/services/pine-script-to-mql-conversion` → 404;
+  built route is `/services/pine-script-conversion` — a one-line slug
+  mismatch), legal pages still
   containing template placeholders, shifted booking-form placeholders, a
   crowded desktop header, slow fade-in, and service-list inconsistency
   between pages. Each is tracked in [`AUDIT_REPORT.md`](AUDIT_REPORT.md).

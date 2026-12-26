@@ -11,7 +11,9 @@ This document keeps **evidenced implementation**, **audit findings**, and
 - **Live site audited (27 Dec 2026):** https://mr-fardin-algo-website.vercel.app/
   — public pages only; no form was submitted, no sign-in was attempted, and
   no transaction was made (see [`AUDIT_REPORT.md`](AUDIT_REPORT.md)).
-- A build/type-check has **not** been run yet; nothing here claims otherwise.
+- Build validation passed on 27 Dec 2026 (repository ZIP snapshot, Node 24,
+  placeholder env): `npm ci` OK, type-check PASS, lint PASS, build PASS.
+  `format:check` was not run.
 
 ## Evidenced Security Implementation (In the Code)
 
@@ -111,8 +113,9 @@ Configuration gaps noted:
    live routes differ from repo routes — the live deployment may be newer
    than the 9 Nov 2026 commit. Payment handling therefore cannot be
    verified from this source; do not claim a verified payment integration.
-3. **Broken service link.** `/services/pine-script-to-mql-conversion`
-   returns 404.
+3. **Broken service link.** The live site links to
+   `/services/pine-script-to-mql-conversion` (404), but the built route is
+   `/services/pine-script-conversion` — a one-line slug mismatch.
 4. **Quote-form phone placeholder shows the business's real number.** A
    placeholder should be an obvious example format.
 5. **Contact form has no required-field markers**, which can lead to
@@ -172,8 +175,8 @@ Configuration gaps noted:
   consider security headers (Content-Security-Policy,
   X-Content-Type-Options, Referrer-Policy, frame protection).
 - Keep dependencies updated; run `npm run build`, `npm run type-check`, and
-  `npm run lint` regularly and record results (not yet run in this audit
-  pass).
+  `npm run lint` regularly and record results (build, type-check, and lint
+  passed on 27 Dec 2026; `format:check` not yet run).
 - Complete the Privacy Policy and Terms of Service with real legal details,
   and fix the broken service link and placeholder issues in
   [`AUDIT_REPORT.md`](AUDIT_REPORT.md).

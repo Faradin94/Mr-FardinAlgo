@@ -50,6 +50,8 @@ How it was published (27 December 2026):
 3. **Renamed and made public** — `mr-fardin-algo-website` was renamed to
    `Mr-FardinAlgo`, given its description, website link, and topics, and
    changed to public: https://github.com/Faradin94/Mr-FardinAlgo
+4. **Documentation published** — this README and the `docs/` set were
+   published to the public repository in 3 commits (latest `5adfa96`).
 
 This README replaces the repository's earlier README; its local-setup
 instructions are preserved in the Installation & Development section below.
@@ -63,8 +65,7 @@ Two honesty notes that apply throughout this document:
   from the routes in the audited repository, which suggests the live
   deployment may be newer than the 9 November 2026 commit. Payment and
   live-only features are flagged as site-stated wherever they appear.
-- **Build status:** `npm run build` and `npm run type-check` were **not run**
-  during the audit, so this document does not claim they pass.
+- **Build status:** verified locally on 27 December 2026 from the repository ZIP snapshot (Node 24, placeholder environment values): `npm ci` OK, `npm run type-check` PASS (zero errors), `npm run lint` PASS (clean), and `npm run build` PASS (static + dynamic routes generated, including `/how-it-works`, `/portfolio`, `/request-a-quote`, `/auth/login`, `/auth/signup`, `/dashboard`, `/api/enquiries`, `/api/admin/*`, `/api/auth/*`, `/services/pine-script-conversion`, `sitemap.xml`, `robots.txt`). `format:check` was not run.
 
 ---
 
@@ -333,8 +334,10 @@ npm run dev
 | `format` | `npm run format` | Format code with Prettier |
 | `format:check` | `npm run format:check` | Check formatting without writing |
 
-Build and type-check were not run during the source audit, so their current
-pass/fail status is not claimed here.
+Build validation (27 December 2026, repository ZIP snapshot, Node 24,
+placeholder environment values): `npm ci` OK, `npm run type-check` PASS
+(zero errors), `npm run lint` PASS (clean), `npm run build` PASS.
+`format:check` was not run.
 
 See [`docs/INSTALLATION.md`](docs/INSTALLATION.md) for environment setup and
 [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) for the deployment overview (the
@@ -457,8 +460,9 @@ Expanded version: [`docs/ACHIEVEMENTS.md`](docs/ACHIEVEMENTS.md).
 
 Documented openly; fixes are planned (see Future Improvements):
 
-1. One broken service detail link (`/services/pine-script-to-mql-conversion`
-   returns 404).
+1. One broken service detail link: the live site links to
+   `/services/pine-script-to-mql-conversion` (404), but the built route is
+   `/services/pine-script-conversion` — a one-line slug mismatch to fix.
 2. Privacy Policy and Terms pages still contain unfinished template
    placeholders (e.g. `[Date]`, `[Your Legal Name / Business Name]`).
 3. Some optional-parameter placeholders on `/book-ea` are shifted by one field.
@@ -485,10 +489,11 @@ Full report: [`docs/AUDIT_REPORT.md`](docs/AUDIT_REPORT.md).
 - Reconcile the live deployment with the repository: confirm the current
   production code, the Razorpay/payment implementation (site-stated, not in
   the audited code), and the route differences.
-- Run and record `npm run build`, `npm run type-check`, and `npm run lint`
-  results (not yet run during audit).
+- Run `npm run format:check` and record the result (build, type-check,
+  and lint all passed on 27 December 2026; see Build status above).
 - Add genuine desktop/mobile/feature screenshots to `screenshots/`.
-- Fix the broken Pine Script conversion link and align the `/services` page
+- Fix the Pine Script conversion link slug (`pine-script-to-mql-conversion`
+  → `pine-script-conversion`) and align the `/services` page
   with the 8 priced services.
 - Complete the Privacy Policy and Terms of Service with real legal details.
 - Fix `/book-ea` placeholder alignment, header crowding, and fade-in timing.
